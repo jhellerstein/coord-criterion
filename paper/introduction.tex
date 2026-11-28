@@ -3,8 +3,7 @@
 
 Concurrent systems rely on coordination mechanisms ranging from
 atomic instructions and locks to barriers and consensus protocols.  These mechanisms
-prevent concurrent actions from producing undesirable outcomes, but they must be
-used where they are needed, and ideally only there.  Too little coordination
+often become the dominant cost in these systems.  Yet too little coordination
 produces heisenbugs: rare, timing-dependent anomalies that are hard to
 reproduce.  Too much adds overhead and latency, and in distributed settings
 sacrifices availability.  So when is coordination avoidable, and when is it
@@ -44,15 +43,14 @@ literature and offers new results.  Prior CALM results stop at the monotone
 boundary: for a non-monotone program, they say only that coordination is needed
 somewhere, not what it must accomplish or where it belongs.  Few real systems
 are monotone throughout, so that is where developers most need help.  Our
-framework is constructive on both sides of the boundary.  It answers questions
-the literature leaves open: when nondeterministic specifications require
-coordination, what that coordination must achieve, and how to tell whether it is
-properly placed.
+framework is constructive on both sides of the boundary.  It answers questions the literature leaves open: what coordination a spec or
+composition of specs requires, and whether an upstream stage's coordination is
+necessary and sufficient for the stages after it.
 
 \subsection{The model: \Spectype[s]}
 In systems, as in life, our possibilities narrow over time. Sometimes the world
 moves on, and possibilities are lost to us. Sometimes possibilities disappear
-because we must decide among them. A decision is incidental when
+because we are forced to decide among them. A decision is incidental when
 every possibility it removes is subsumed by a remaining alternative. A
 decision is fateful when it rules out a possibility that no remaining alternative subsumes. When must a system make a fateful decision?
 
@@ -65,7 +63,7 @@ with a permitted output. The design includes the input domain $I$ and output dom
 with partial orders that help capture the spec's semantics.  On inputs, the order
 is accumulation: $i\InputOrd j$ means that $j$ \emph{\inrel} $i$ with more input
 from the environment.  On outputs, the order is subsumption: $o\OutputOrd u$
-means that  $u$ \emph{\outrel} $o$ by subsuming all spec-relevant information in
+means that  $u$ \emph{\outrel} $o$ by subsuming all relevant information in
 $o$. These are both application-specific notions that must be captured well for
 a spec to be faithful.
 
@@ -74,8 +72,7 @@ input arrives, the world has moved on, and rows that cannot be reached by
 extending that input are lost.  When the system decides among possibilities, it
 makes a controlled decision to remove rows.  The decision is incidental if each
 removed output has a remaining output that \outrel it, and fateful if
-not.  Choosing between two candidates in a leader election is fateful: nothing
-remaining subsumes the loser's possibility of a win.  So is closing the polls early,
+not.  Choosing between two candidates in a leader election is fateful: no remaining possibility subsumes the loser having won.  So is closing the polls early,
 ruling out every row with a later ballot.  We call a fateful decision a
 \emph{\commitment}: an irrevocable decision, enforceable by coordination
 mechanisms such as locks and consensus.
@@ -94,9 +91,9 @@ Section~\ref{sec:hat-instance}, Appendix~\ref{app:cc-bases}).
 
 \subsection{Consistency and a criterion for achieving it}
 The model provides clean definitions for the two sides of CALM: Consistency
-and Monotonicity.  Our Consistency definition is general: a spec's runs
-(sequences of input and output events) are \emph{consistent} when they are
-\emph{confluent}: at any input extending all of theirs, they can still reach a
+and Monotonicity (Section~\ref{sec:functional-calm}).  Our Consistency definition is general: a spec's runs
+(sequences of input and output events) are \emph{consistent} when they remain
+\emph{confluent} as input grows: at any input extending all of the runs, they still reach a
 common state.  Applied to different specs,
 this one definition captures classical consistency models, from eventual
 consistency of replicated data through linearizability, serializability and
@@ -108,8 +105,8 @@ implies $f(i)\OutputOrd f(j)$.  Nondeterministic specs, such as leader election
 and transaction scheduling, need a richer monotonicity property that ensures
 not only that outputs grow as inputs grow, but also that different output
 choices for the same input can grow by $\OutputOrd$ to a common permitted
-output.  We call this property \emph{Lifted Monotonicity}, and a spec that has
-it \emph{lifted monotone}.  It reduces to standard monotonicity for functional specs.
+output.  We call this \emph{Lifted Monotonicity}, and a spec that has
+it \emph{lifted monotone} (Section~\ref{sec:lifted-monotonicity}).  It reduces to standard monotonicity for functional specs.
 
 Confluence is an operational property of all the runs a spec allows.  Lifted Monotonicity,
 by contrast, is a static property of the spec's table: it can be checked on

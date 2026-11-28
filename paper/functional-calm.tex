@@ -5,8 +5,8 @@ We begin with the simplified case of functional specs, in which each input has a
 single specified output.  We develop the framework on a small election,
 introducing each definition when the example first needs it
 (Section~\ref{sec:election-story}), and then prove Functional CALM
-(Section~\ref{sec:functional-calm-theorem}), identifying when an output can be
-emitted without \commitment.
+(Section~\ref{sec:functional-calm-theorem}).  This setting covers the
+Datalog-centric CALM literature and CRDTs.
 
 \subsection{The framework by example}
 \label{sec:election-story}
@@ -109,7 +109,7 @@ inputs \inrelpart $a\cdot\cdot$.
 A spec is a possibility table for a function over ordered types.  To avoid
 ambiguity, we state this precisely.
 
-\begin{definition}[Functional \spectype, total]
+\begin{definition}[Functional \spectype]
 \label{def:functional-specification}
 A \emph{functional \spectype} is a tuple
 \[
@@ -126,12 +126,13 @@ A \emph{functional \spectype} is a tuple
 \]
 \end{definition}
 
-The unique output paired with $i$ induces the function
+The spec induces the function
 \[f:(I,\InputOrd)\to(O,\OutputOrd)\]
-with $P=\{(i,f(i)):i\in I\}.$  Our examples use partial orders, but the results do not need antisymmetry:
-when we say \emph{order}, we mean a \emph{preorder}, a reflexive, transitive
-relation in which two distinct values may each be below the other, as two
-paraphrases of one answer are.
+with $P=\{(i,f(i)):i\in I\}.$  Our examples use partial orders, but our results
+need less.  When we say \emph{order}, we mean a \emph{preorder}: a reflexive,
+transitive relation.  Antisymmetry is not required; two distinct values may
+each be below the other and are then equivalent, as two paraphrases of one
+answer are.
 
 The two orders require thoughtful design.
 Inputs grow as ballots arrive: $i\InputOrd j$, read ``$j$ \emph{\inrel} $i$'', means that
@@ -242,7 +243,7 @@ We say $\sigma$ is \emph{determined} when $|\pi_{\mathrm{out}}(R)|=1$.
 
 \paragraph{Output events and \commitments.}
 Inputs arrive from the environment, but outputs are the system's to choose, and
-once emitted they cannot be retracted.  At a state $(i,R)$, the current input
+once emitted they may have been observed and cannot be retracted.  At a state $(i,R)$, the current input
 has a unique row $(i,o)$, so $o$, the \emph{current output}, is the only output
 the system may emit.  Emitting $\bot$ in panel~(b) is safe, since every output
 still possible builds on it; emitting $a$ there would not be, since $b$ is
@@ -285,7 +286,7 @@ contradicting $o$ later on, when the environment may already have acted on it.
 \label{def:output-event}
 At a state $(i,R)$ with current output $o$, the \emph{output event}
 $\mathsf{output}(o)$ atomically keeps only the rows whose outputs \outrelbase $o$,
-and then emits $o$:
+and emits $o$:
 \begin{equation}
   (i,R)\xrightarrow{\mathsf{output}(o)}\bigl(i,\ R' = R[\mathrm{out}\OutputGe o]\bigr).
   \label{eq:output-action}
@@ -294,9 +295,9 @@ and then emits $o$:
 
 \begin{definition}[Canonical \commitment]
 \label{def:canonical-commitment-functional}
-When $o$ is not legal at $(i,R)$, equivalently $R'\neq R$, the event first
-removes the rows whose outputs do not \outrelbase $o$; this removal is
-$o$'s \emph{canonical \commitment} $x_o(i,R)=(i,R')$, after which $o$ is legal.  In a functional table each
+When $o$ is not legal at $(i,R)$, equivalently $R'\neq R$, the event
+removes the rows whose outputs do not \outrelbase $o$; this is
+$o$'s \emph{canonical \commitment} $x_o(i,R)=(i,R')$, making $o$ legal.  In a functional table each
 input has only one row, so $x_o$ rules out those rows' inputs ($x_o$ is a \commitment).
 \end{definition}
 
@@ -349,22 +350,24 @@ remove rows, and a row at the current input always remains.
 Figure~\ref{fig:nonmonotone-frame} considers a variant of our example that
 changes only the output order $\OutputOrd$: it defines a new spec in which distinct
 outputs are incomparable.
-Under this order (called the \emph{equality order}), no output \outrel both $\bot$ and a future winner, so $\bot$ is not legal at $ab\cdot$, and emitting it applies
+Under this order (called the \emph{equality order}), no output \outrel both $\bot$ and a future winner, so $\bot$ is not legal at $ab\cdot$; emitting it applies
 $x_\bot$, which removes $(aba,a)$ and $(abb,b)$.  That change in the output
 order is Functional CALM in miniature: the spec is monotone under the original
-order, so later outputs \outrelbase every earlier one; under the equality order
+order, where later outputs \outrelbase every earlier one; under the equality order
 it is non-monotone, and some outputs can be emitted only with a \commitment.
 
 Panel~(d) of Figure~\ref{fig:election-frames}, by contrast, reflects a
 \commitment that the spec does not require.  A \emph{system} that implements a
-spec may make one through a \emph{\commitment event}.  Here the system acts as
+spec may make one through a \emph{\commitment event}.  We return to the original output order,
+but here the system acts as
 a registrar that, when it emits $\bot$ at $ab\cdot$, also closes the polls,
-removing the still-possible rows $aba$ and $abb$ and keeping the current input
+removing the still-possible rows $(aba,a)$ and $(abb,b)$ and keeping the current input
 unchanged.  The output was already legal; every output still possible
 \outrelpast $\bot$.  After the event, the upper fiber is determined at
-$\{\bot\}$.  Closing the polls was a \commitment the registrar chose to make, unforced by output.
-Section~\ref{sec:systems} models such choices; a spec itself has only input and
-output events, and this section uses only canonical \commitments.
+$\{\bot\}$.  Closing the polls was a \commitment the registrar chose to make, not forced by the output.
+A spec itself has only input and output events, and this section uses only
+canonical \commitments.  We return to \commitment events in
+Section~\ref{sec:systems}.
 
 \paragraph{Runs and consistency.}
 Runs are the foundation of the consistency side of CALM.  A spec's runs are
@@ -401,7 +404,7 @@ reach a common state only if some later output extends what each has emitted.
 Consider the rows $(ab\cdot,\bot)$ and $(aba,a)$ under the equality order.
 Their inputs have the \emph{common \indesc} $aba$, an input that \inrel both.
 Suppose one run emits $\bot$ at $ab\cdot$, and another receives $aba$ and
-emits $a$.  No output at $aba$ \outrel both $\bot$ and $a$, so the rows have
+emits $a$.  No output at $aba$ \outrel both $\bot$ and $a$ under the equality order, so the rows have
 no \emph{common \outnoun} there, and the two runs can never reach a common
 state.
 
@@ -444,7 +447,7 @@ acted on the outputs through channels the system does not see, as in Lamport's
 input exists, it might never arrive.  Appendix~\ref{app:notation} collects the
 notation for reference.
 
-The election shows the arc in miniature.  Input narrows the possibilities, and
+The election shows the whole arc.  Input narrows the possibilities, and
 an output that everything remaining builds on is legal and needs nothing more.
 An output that is not legal needs a \commitment; otherwise, runs that emit it
 would diverge for good.  Next, we establish when that happens: when the spec is
@@ -456,11 +459,12 @@ not monotone.
 We now have both sides that the introduction promised.  Monotonicity is a
 static property of the spec's table, and consistency is an operational property
 of the runs it allows.  Functional CALM bridges the two: the runs are
-consistent exactly when the spec is monotone.
+consistent exactly when the spec is monotone.  The proof reduces consistency to
+a property of remainder tables, then to legality of outputs, and finally to
+monotonicity.
 
-Events are relational
-selections, and selections commute, so a run's remainder table depends only on
-its last input and the outputs it emitted:
+Events are relational selections, which commute, so a run's remainder table
+depends only on its current input and prior outputs:
 
 \begin{lemma}[Rows remaining after a run]
 \label{lem:run-residual}

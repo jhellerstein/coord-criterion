@@ -68,24 +68,23 @@ theorem «fig:election-frames/a» :
 
 /-- "A spec is a possibility table for a function over ordered types."
 
-**Def. `def:functional-specification`** (Functional I/O specification,
-total).  "A *functional I/O specification* is a tuple `Spec = (I, ≼, O, ≼, P)`,
+**Def. `def:functional-specification`** (Functional I/O specification).  "A *functional I/O specification* is a tuple `Spec = (I, ≼, O, ≼, P)`,
 where `(I,≼)` and `(O,≼)` are ordered input and output types, and
 `P ⊆ I × O` is its *possibility relation*: a typed relation with schema
 `(in, out)` in which every input appears in at least one row (`P` is *total* on
 `I`) and at most one (a functional dependency):
 `(i,o) ∈ P ∧ (i,o') ∈ P ⟹ o = o'`."
 
-And, after the definition: "Our examples use partial orders, but the results do
-not need antisymmetry: when we say *order*, we mean a *preorder*, a reflexive,
-transitive relation in which two distinct values may each be below the other,
-as two paraphrases of one answer are."  Lean: the orders are the `PO` instances, which
+And, after the definition: "Our examples use partial orders, but our results
+need less.  When we say *order*, we mean a *preorder*: a reflexive, transitive
+relation.  Antisymmetry is not required; two distinct values may each be below
+the other and are then equivalent, as two paraphrases of one answer are."  Lean: the orders are the `PO` instances, which
 are preorders (antisymmetry is the separate mixin `PO.Antisymm`), `Spec I O` bundles `P` with
 totality, and `Spec.Functional` is the functional dependency. -/
 abbrev «def:functional-specification» (I O : Type) [PO I] [PO O] :=
   { sp : Spec I O // sp.Functional }
 
-/-- "The unique output paired with `i` induces the function
+/-- "The spec induces the function
 `f : (I,≼) → (O,≼)` with `P = {(i, f(i)) : i ∈ I}`."  The library works with
 rows rather than with `f`; this states that the two views agree. -/
 theorem «def:functional-specification/induced-function» {I O : Type} [PO I] [PO O]
@@ -371,7 +370,7 @@ acted on it."
 
 **Def. `def:output-event`** (Output event).  "At a state `(i,R)` with current
 output `o`, the *output event* `output(o)` atomically keeps only the rows whose
-outputs extend `o`, and then emits `o`: `(i,R) --output(o)--> (i, R' = R[out ⪰ o])`."
+outputs extend `o`, and emits `o`: `(i,R) --output(o)--> (i, R' = R[out ⪰ o])`."
 
 Lean: `Step σ (.output o) τ` (constructor `Step.output`) requires
 `σ.R σ.cur o` and sets `τ.R = outputTable σ o = R[out ⪰ o]`.  The general
@@ -398,8 +397,9 @@ theorem «def:output-event/commitment-iff-excluded» {I O : Type} [PO I] [PO O] 
   functional_exclude_iff_excluded hf σ o
 
 /-- **Def. `def:canonical-commitment-functional`** (Canonical commitment).
-"When `o` is not legal at `(i,R)`, equivalently `R' ≠ R`, the event first
-removes the rows whose outputs do not extend `o`; this removal is `o`'s *canonical commitment* `x_o(i,R) = (i,R')`, after which `o` is legal.  In a
+"When `o` is not legal at `(i,R)`, equivalently `R' ≠ R`, the event
+removes the rows whose outputs do not extend `o`; this is `o`'s *canonical
+commitment* `x_o(i,R) = (i,R')`, making `o` legal.  In a
 functional table each input has only one row, so `x_o` rules out those rows'
 inputs (`x_o` is a commitment)."  Following text: "An output event thus always
 emits a legal output, and applies a commitment exactly when its output was not
@@ -454,7 +454,7 @@ theorem «fig:nonmonotone-frame» :
       ∀ k o, outputTable (canon elecEq bab) ⟨.bot⟩ k o ↔ (k = bab ∧ o = ⟨.bot⟩) :=
   ⟨elecEq_bot_excludes, elecEq_bot_single_row⟩
 
-/-- "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab·`, and emitting it applies `x_⊥`,
+/-- "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab·`; emitting it applies `x_⊥`,
 which removes `(aba,a)` and `(abb,b)`."  Lean: at `σ_P(ab·)`, `⊥` is not a
 legal output under `elecEq`. -/
 theorem «sec:election-story/equality-order-commitment» :
@@ -464,8 +464,8 @@ theorem «sec:election-story/equality-order-commitment» :
 /-- Fig. `fig:election-frames`(d): "After (b), then polls closed … upper fiber
 `{⊥}`; determined; `⊥` is the result."  Caption: "In (d) the registrar closes
 the polls, a commitment that emitting `⊥` does not require, and emits `⊥`."
-Text: "Here the system acts as a registrar that, when it emits `⊥` at `ab·`,
-also closes the polls, removing the still-possible rows `aba` and `abb` and
+Text: "We return to the original output order, but here the system acts as a registrar that, when it emits `⊥` at `ab·`,
+also closes the polls, removing the still-possible rows `(aba,a)` and `(abb,b)` and
 keeping the current input unchanged. … After the event, the upper fiber is
 determined at `{⊥}`."
 
@@ -516,9 +516,9 @@ theorem «fig:nonmonotone-frame/matches-d» (k : Ballots) (r : Res) :
 /-- "Panel (d) of Figure `fig:election-frames`, by contrast, reflects a
 commitment that the spec does not require.  A *system* that implements a spec
 may make one through a *commitment event*. … Closing the polls was a
-commitment the registrar chose to make, unforced by output.  Section `sec:systems` models such choices;
-a spec itself has only input and output events, and this section uses only
-canonical commitments."  For the registrar of panel (d): its run
+commitment the registrar chose to make, not forced by the output.  A spec itself
+has only input and output events, and this section uses only canonical
+commitments.  We return to commitment events in Section `sec:systems`."  For the registrar of panel (d): its run
 `apply([closePolls])`, `output(⊥)` has an observably equivalent `output(⊥)` of
 the transition system, whose table contains panel (d)'s.  The general
 statement is Lemma `lem:canonical-equivalent` (`CC.canonical_equivalent`,
@@ -566,7 +566,7 @@ abbrev «def:run/reachable-without-commitment» {I O : Type} [PO I] [PO O] {sp :
 
 /-- "Consider the rows `(ab·,⊥)` and `(aba,a)` under the equality order.
 Their inputs have the *common input extension* `aba`, an input that extends
-both. … No output at `aba` extends both `⊥` and `a`, so the rows have no
+both. … No output at `aba` extends both `⊥` and `a` under the equality order, so the rows have no
 *common output extension* there …"  And: "Rows with a common output extension
 at `j` are *confluent at* `j`.  A set of rows is *row-consistent* when it is
 confluent at every common input extension of its inputs, and
@@ -637,7 +637,7 @@ theorem «sec:election-story/two-confluences» {I O : Type} [PO I] [PO O] {sp : 
     ConfluentAt (fam.map RunW.fin) j ↔ ∃ u, sp.P j u ∧ ∀ o ∈ emittedAll fam, o ≼ u :=
   reconciliation fam j hj
 
-/-- Closing paragraph of §2.1: "The election shows the arc in miniature. …
+/-- Closing paragraph of §2.1: "The election shows the whole arc. …
 An output that is not legal needs a commitment; otherwise, runs that emit it
 would diverge for good.  Next, we establish when that happens: when the spec
 is not monotone."  Also: "the spec is monotone under the original order …;
@@ -650,9 +650,8 @@ theorem «sec:election-story/consistency» :
 
 /-! ## The Functional CALM theorem (`sec:functional-calm-theorem`) -/
 
-/-- "Events are relational
-selections, and selections commute, so a run's remainder table depends only on
-its last input and the outputs it emitted:"
+/-- "Events are relational selections, which commute, so a run's remainder table
+depends only on its current input and prior outputs:"
 
 **Lemma `lem:run-residual`** (Rows remaining after a run).  "If a run ends at
 current input `i` after emitting `o₁,…,oₘ`, its remainder table is

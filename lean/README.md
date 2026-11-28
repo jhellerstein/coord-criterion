@@ -162,7 +162,7 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«fig:election-frames/printed-rows»` | theorem | Fig. |
 | `«fig:election-frames/a»` | theorem | Fig. |
 | `«def:functional-specification»` | abbrev | "A spec is a possibility table for a function over ordered types." **Def. |
-| `«def:functional-specification/induced-function»` | theorem | "The unique output paired with `i` induces the function `f : |
+| `«def:functional-specification/induced-function»` | theorem | "The spec induces the function `f : |
 | `«sec:election-story/input-order»` | theorem | "Inputs grow as ballots arrive: |
 | `«sec:election-story/output-order»` | theorem | "Outputs grow as announcements say more: |
 | `«def:functional-monotonicity»` | abbrev | "A functional spec is monotone when growing input only ever extends its output:" **Def. |
@@ -199,7 +199,7 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«sec:functional-events/determination-examples»` | theorem | "*Determination* is the process of reaching a determined state. |
 | `«sec:functional-events/stays-determined»` | theorem | "An event from a determined state always leads to another determined state with that output: |
 | `«fig:nonmonotone-frame»` | theorem | Fig. |
-| `«sec:election-story/equality-order-commitment»` | theorem | "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab·`, and emitting it applies `x_⊥`,… |
+| `«sec:election-story/equality-order-commitment»` | theorem | "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab·`; emitting it applies `x_⊥`, whi… |
 | `«fig:election-frames/d»` | theorem | Fig. |
 | `«fig:election-frames/d-gray»` | theorem | Fig. |
 | `«fig:election-frames/bot-alone»` | theorem | Fig. |
@@ -215,7 +215,7 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«def:consistency»` | abbrev | **Def. |
 | `«sec:election-story/two-confluences»` | theorem | After Def. |
 | `«sec:election-story/consistency»` | theorem | Closing paragraph of §2.1: |
-| `«lem:run-residual»` | theorem | "Events are relational selections, and selections commute, so a run's remainder table depends only on its last input and the outputs it emitted:" **Lemma `le… |
+| `«lem:run-residual»` | theorem | "Events are relational selections, which commute, so a run's remainder table depends only on its current input and prior outputs:" **Lemma `lem:run-residual`… |
 | `«eq:run-residual»` | abbrev | **Eq. |
 | `«lem:run-residual/example»` | theorem | Example after Lemma `lem:run-residual`: |
 | `«prop:confluence»` | theorem | "A set of runs can be continued to a common state exactly when their current remainder tables share a row at the target input:" **Prop. |
