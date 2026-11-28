@@ -770,35 +770,20 @@ $R_r$.  For any such $u$, $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$
 brings every run to the same state,
 $\bigl(j,\ P[\mathrm{in}\InputGe j,\ \mathrm{out}\OutputGe u]\bigr)$.
 \end{proposition}
+\proofinfull
 
-\begin{proof}[Proof sketch]
-First assume the runs are confluent at $j$.  Rows are never added, so a row of
-the common state at $j$ was already in every $R_r$.  Now assume $(j,u)$ is in
-every $R_r$.  Then $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$ brings
-every run to the same state, so the runs are confluent at $j$.  \fullproof
-\end{proof}
-
-With the survivor test, consistency comes down to legality:
+With the survivor test, consistency comes down to legality: an output that
+needs a \commitment removes a row that another run can still reach.
 
 \begin{lemma}[Confluence and legality]
 \label{lem:confluence-legality}
 The runs of an \spectype are consistent if and only if no output event of any
 run applies a \commitment.
 \end{lemma}
+\proofinfull
 
-\begin{proof}[Proof sketch]
-First assume the runs are consistent, and suppose some output event applies
-$x_o$, removing a row $(k,y)$.  A run from the state before that event that
-instead takes $\mathsf{input}(k)$ and emits $y$ shares no row at $k$ with it,
-so by Proposition~\ref{prop:confluence} the two are not confluent at $k$, a
-contradiction.  Now assume no output event applies a \commitment.  Every output
-is then legal where it is emitted, so the rows the runs keep at their current
-inputs (Lemma~\ref{lem:run-residual}) are consistent;
-Proposition~\ref{prop:confluence} gives confluence.
-\fullproof
-\end{proof}
-
-In a monotone spec, a run's outputs never narrow its state:
+By Lemma~\ref{lem:run-residual}, in a monotone spec a run's outputs never
+narrow its state:
 
 \begin{corollary}[State is fixed by input]
 \label{cor:state-by-input}
@@ -806,11 +791,7 @@ In a monotone functional specification, every run ending at current
 input $i$ is in the canonical state $\sigma_P(i)$, whatever outputs it emitted
 along the way.
 \end{corollary}
-\begin{proof}[Proof sketch]
-By monotonicity, the outputs a run emits remove no row at an input extension of
-$i$ (Lemma~\ref{lem:run-residual}).
-\fullproof
-\end{proof}
+\proofinfull
 
 \begin{theorem}[Functional CALM]
 \label{thm:functional-calm}
