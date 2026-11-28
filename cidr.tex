@@ -846,8 +846,8 @@ relation $P$ is the spec's \emph{possibility relation} and is total
 on $I$.  A row $(i,o)\in P$ is a possible input/output pair: output $o$ is
 permitted at input $i$.  The fiber
 $\fiber{i}=\{o\in O:(i,o)\in P\}$ may contain several
-outputs; the \spectype is \emph{nondeterministic} when some fiber does.  A
-functional \spectype is the special case $\fiber{i}=\{f(i)\}$.
+outputs; the \spectype is \emph{nondeterministic} when some fiber does.
+% A functional \spectype is the special case $\fiber{i}=\{f(i)\}$.
 \end{definition}
 
 Specification nondeterminism describes permitted results, not how a system chooses
@@ -901,7 +901,8 @@ serial schedules, to which executions correspond via equivalence (\S\ref{sec:hat
 \end{figure}
 
 The two specs behave differently when an output is emitted.  The transaction
-schedules $[A,B]$ and $[B,A]$ have no common extension under the equality order, so emitting either requires a
+schedules $[A,B]$ and $[B,A]$ have no common extension under the equality order, so emitting either
+is fateful, requiring a
 \commitment that removes the other.  In the traceroute spec, by contrast, each
 removed row has a remaining row at its input whose route set contains both the
 removed route set and the emitted observation, so the removal loses nothing and
@@ -939,7 +940,7 @@ $X\subseteq F$ has a common extension in $F$.  A spec has \emph{directed
 fibers} when every fiber is directed.
 \end{definition}
 
-A singleton fiber is trivially directed.  Each traceroute fiber is directed
+Singleton fibers, like those of functional specs, are trivially directed.  Each traceroute fiber is directed
 too: the union of finitely many permitted route sets is itself a permitted
 route set, and it contains each of them.  The two transaction orders in
 Figure~\ref{fig:ambiguity-frames}(f), by contrast, have no common extension.
@@ -954,15 +955,16 @@ since $\{a,b,c,d\}$ \outrel every member, but $\{a\}$ and $\{b\}$ have no least 
 criterion.
 \begin{definition}[Lifted Monotonicity, monotone specification]
 \label{def:lifted-monotonicity}
-An \spectype satisfies \emph{Lifted Monotonicity}, and is called
-\emph{lifted monotone}, or just \emph{monotone}, when, for every $i\InputOrd j$ and every nonempty finite
+An \spectype satisfies \emph{Lifted Monotonicity} when, for every $i\InputOrd j$ and every nonempty finite
 $X\subseteq\fiber{i}$, some $u\in\fiber{j}$ \outrel every member of $X$.
+We call such specs \emph{lifted monotone}, or simply \emph{monotone}, 
 \end{definition}
 
-With singleton fibers it is functional monotonicity
-(Definition~\ref{def:functional-monotonicity}). Lifted
+
+Lifted
 Monotonicity holds exactly when both Relational Monotonicity and directed fibers
-hold.
+hold. With singleton fibers, it is functional monotonicity
+(Definition~\ref{def:functional-monotonicity}). 
 
 \paragraph{The row-consistency condition.}
 Lifted Monotonicity is stated for one input and its extensions, but runs may
