@@ -329,8 +329,10 @@ We make contributions in four categories:
 
 \vspace{0.5em}
 \noindent
-The full paper~\cite{hellerstein2026completecalmfull} gives further
-intuition, proofs, and applications across concurrent and distributed systems.
+The full paper~\cite{hellerstein2026completecalmfull} gives further intuition, proofs, and applications across concurrent and distributed systems.
+Every result here is proved there.  We sketch the main proofs and mark other
+substantial ones ``In the full paper''; a result with no proof block follows
+directly from the text before it.
 
 % ======================================================================
 \section{Functional CALM}
@@ -758,9 +760,9 @@ $o_1,\ldots,o_m$, its remainder table is \(P[\mathrm{in}\InputGe i,\ \mathrm{out
   \mathrm{out}\OutputGe o_m]\): the rows whose input \inrel $i$ and whose
 output \outrel each $o_r$.
 \end{lemma}
-\proofinfull
 
-Confluence can then be checked statically, as a property of remainder tables:
+Since events never add rows, confluence can then be checked statically, as a
+property of remainder tables:
 
 \begin{proposition}[Survivor test]
 \label{prop:confluence}
@@ -770,7 +772,6 @@ $R_r$.  For any such $u$, $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$
 brings every run to the same state,
 $\bigl(j,\ P[\mathrm{in}\InputGe j,\ \mathrm{out}\OutputGe u]\bigr)$.
 \end{proposition}
-\proofinfull
 
 With the survivor test, consistency comes down to legality: an output that
 needs a \commitment removes a row that another run can still reach.
@@ -791,7 +792,6 @@ In a monotone functional specification, every run ending at current
 input $i$ is in the canonical state $\sigma_P(i)$, whatever outputs it emitted
 along the way.
 \end{corollary}
-\proofinfull
 
 \begin{theorem}[Functional CALM]
 \label{thm:functional-calm}
@@ -1054,15 +1054,7 @@ An \spectype satisfies Lifted Monotonicity if and only
 if every output at every state reachable without \commitment is legal.
 \end{proposition}
 
-\begin{proof}[Proof sketch]
-First assume Lifted Monotonicity, in its row-consistency form
-(Proposition~\ref{prop:common-expansion-form}).  At a state reachable without
-\commitment, the row of an output $o$ and each remaining row at a legal input $j$ are confluent at $j$, through a row the state keeps
-(Lemma~\ref{lem:run-residual}), so $o$ is legal.  Now assume every such output
-is legal, and take rows $(i_r,o_r)$ with a common extension $j$ of their inputs.  Each $o_r$ is
-legal at $\sigma_P(i_r)$, so, taking the rows one at a time, they are
-confluent at $j$, and Lifted Monotonicity follows.  \fullproof
-\end{proof}
+\proofinfull
 
 \begin{theorem}[Complete CALM]
 \label{thm:complete-calm}
@@ -1243,8 +1235,9 @@ Let $\rho$ be a run of a system for a spec $\Spec$, under any \commitment
 basis.  Removing the \commitment events from $\rho$ gives a canonical run of
 $\Spec$ (Definition~\ref{def:run}) that is \emph{observably equivalent} to
 $\rho$: the two accept the same inputs and emit the same outputs, and after each
-event the canonical run keeps every row that $\rho$ keeps (\extended).
+event the canonical run keeps every row that $\rho$ keeps.
 \end{lemma}
+\proofinfull
 
 Hence the \commitments a spec's outputs require do not depend on their timing or
 representation in a system's \commitment basis.
@@ -1496,9 +1489,16 @@ $\Spec_2|_{\Spec_1}$ answers each of its outputs without \commitment, and the
 pipeline's runs are consistent whenever the system's are.
 \end{theorem}
 \begin{proof}[Proof sketch]
-Outputs of a run of $\Spec_1$ form a chain, which $\Spec_2|_{\Spec_1}$
-answers legally by Proposition~\ref{prop:guard-test}; joining the rows the
-two stages keep yields runs of $P_2\circ P_1$.  \fullproof
+Each output event of $\Spec_1$ keeps only rows above its output, so the
+outputs of a run of $\Spec_1$ form a chain $m_1\preceq_M m_2\preceq_M\cdots$.
+This is a growing input for $\Spec_2|_{\Spec_1}$, which answers each $m_r$
+with a legal output.  Each row $(i,m)$ the run of $\Spec_1$ keeps joins with a
+row $(m,o)$ of $P_2$ to give a row $(i,o)$ of $P_2\circ P_1$, and these rows
+form a run of $P_2\circ P_1$.  If runs of $\Spec_1$ can meet at a row
+$(j,m)$, Lifted Monotonicity of $\Spec_2|_{\Spec_1}$
+(Proposition~\ref{prop:guard-test}) gives an answer $u\in P_2(m)$ that
+\outrel every answer emitted so far, so $(j,u)$ survives in every pipeline run
+and the Survivor test gives confluence.  \fullproof
 \end{proof}
 
 Conversely, by Lemma~\ref{lem:composition}:
