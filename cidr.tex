@@ -170,8 +170,8 @@ as consensus logs in front of a replicated store.
 
 Concurrent systems rely on coordination mechanisms ranging from
 atomic instructions and locks to barriers and consensus protocols.  These mechanisms
-prevent concurrent actions from producing undesirable outcomes, but they must be
-used where they are needed, and ideally only there.  Too little coordination
+often become the
+dominant cost in these systems. When can they be avoided?  Too little coordination
 produces heisenbugs: rare, timing-dependent anomalies that are hard to
 reproduce.  Too much adds overhead and latency, and in distributed settings
 sacrifices availability.  So when is coordination avoidable, and when is it
@@ -211,15 +211,17 @@ literature and offers new results.  Prior CALM results stop at the monotone
 boundary: for a non-monotone program, they say only that coordination is needed
 somewhere, not what it must accomplish or where it belongs.  Few real systems
 are monotone throughout, so that is where developers most need help.  Our
-framework is constructive on both sides of the boundary.  It answers questions
-the literature leaves open: when nondeterministic specifications require
-coordination, what that coordination must achieve, and how to tell whether it is
-properly placed.
+framework is constructive on both sides of the boundary.  It answers
+questions the literature leaves open: what coordination a spec or
+composition of specs requires, and whether an upstream stage's
+coordination is necessary and sufficient for the stages after it.
+
+
 
 \paragraph{The model: \Spectype[s].}
 In systems, as in life, our possibilities narrow over time. Sometimes the world
 moves on, and possibilities are lost to us. Sometimes possibilities disappear
-because we must decide among them. A
+because we are forced to decide among them. A
 decision is fateful when it rules out a possibility that no remaining alternative
 subsumes. When must a system make a fateful decision?
 
@@ -232,7 +234,7 @@ with a permitted output. The design includes the input domain $I$ and output dom
 with partial orders that help capture the spec's semantics.  On inputs, the order
 is accumulation: $i\InputOrd j$ means that $j$ \emph{\inrel} $i$ with more input
 from the environment.  On outputs, the order is subsumption: $o\OutputOrd u$
-means that  $u$ \emph{\outrel} $o$ by subsuming all spec-relevant information in
+means that  $u$ \emph{\outrel} $o$ by subsuming all relevant information in
 $o$.
 
 As a system runs, possibilities narrow: the spec's table loses rows.  When new
@@ -240,8 +242,8 @@ input arrives, the world has moved on, and rows that cannot be reached by
 extending that input are lost.  When the system decides among possibilities, it
 makes a controlled decision to remove rows.  The decision is fateful if some
 removed output has no remaining output that \outrel it.
-Choosing between two candidates in a leader election is fateful: nothing
-remaining subsumes the loser's possibility of a win.  So is closing the polls early,
+Choosing between two candidates in a leader election is fateful: no
+remaining possibility subsumes the loser having won.  So is closing the polls early,
 ruling out every row with a late ballot.  We call a fateful decision a
 \emph{\commitment}.
 
@@ -253,9 +255,9 @@ Despite its simplicity, our model supports not only application invariants, but 
 
 \paragraph{Consistency and Monotonicity.}
 The model provides clean definitions for the two sides of CALM: Consistency
-and Monotonicity.  Our Consistency definition is general: a spec's runs
-(sequences of input and output events) are \emph{consistent} when they are
-\emph{confluent}: at any input extending all of theirs, they can still reach a
+and Monotonicity (\S\ref{sec:functional-calm}).  Our Consistency definition is general: a spec's runs
+(sequences of input and output events) are \emph{consistent} when they remain
+\emph{confluent} as input grows: at any input extending all of the runs, they still reach a
 common state.  Applied to different specs,
 this one definition captures classical consistency models, from eventual consistency of replicated data
 through linearizability, serializability and other isolation levels.
@@ -266,8 +268,8 @@ implies $f(i)\OutputOrd f(j)$.  Nondeterministic specs, such as leader election
 and transaction scheduling, need a richer monotonicity property that ensures
 not only that outputs grow as inputs grow, but also that different output
 choices for the same input can grow by $\OutputOrd$ to a common permitted
-output.  We call this property \emph{Lifted Monotonicity}, and a spec that has
-it \emph{lifted monotone}.  It reduces to standard monotonicity for functional specs.
+output.  We call this \emph{Lifted Monotonicity}, and a spec that has
+it \emph{lifted monotone} (\S\ref{sec:lifted-monotonicity}).  It reduces to standard monotonicity for functional specs.
 
 Confluence is an operational property of all the runs a spec allows.  Lifted Monotonicity,
 by contrast, is a static property of the spec's table: it can be checked on
@@ -338,8 +340,11 @@ We begin with the simplified case of functional specs, in which each input has a
 single specified output.  We develop the framework on a small election,
 introducing each definition when the example first needs it
 (\S\ref{sec:election-story}), and then prove Functional CALM
-(\S\ref{sec:functional-calm-theorem}), identifying when an output can be
-emitted without \commitment.
+(\S\ref{sec:functional-calm-theorem}). This setting
+% , identifying when outputs can be
+% emitted without \commitment. 
+% Functional CALM
+covers the Datalog-centric CALM literature and CRDTs.
 
 \subsection{The framework by example}
 \label{sec:election-story}
@@ -443,7 +448,7 @@ inputs \inrelpart $a\cdot\cdot$.
 A spec is a possibility table for a function over ordered types.
 To avoid ambiguity, we state this precisely.
 
-\begin{definition}[Functional \spectype, total]
+\begin{definition}[Functional \spectype]
 \label{def:functional-specification}
 A \emph{functional \spectype} is a tuple
 $\Spec=(I,\InputOrd,O,\OutputOrd,P)$,
@@ -451,14 +456,14 @@ where $(I,\InputOrd)$ and $(O,\OutputOrd)$ are ordered input and
 output types, and $P\subseteq I\times O$ is its \emph{possibility relation}:
 a typed relation with schema $(\mathrm{in},\mathrm{out})$ in which every
 input appears in at least one row ($P$ is \emph{total} on $I$) and at most one
-(a functional dependency).  The unique output paired with $i$ induces a
+(a functional dependency).  The spec induces a
 function $f:I\to O$.
 \end{definition}
 
-Our examples use partial orders, but the results do not need antisymmetry:
-when we say \emph{order}, we mean a \emph{preorder}, a reflexive, transitive
-relation in which two distinct values may each be below the other, as two
-paraphrases of one answer are.
+Our examples use partial orders, but our results need less.
+When we say \emph{order}, we mean a \emph{preorder}: a reflexive, transitive
+relation. Antisymmetry is not required; two distinct values may each be below the other,
+effectively equivalent.
 
 The two orders require thoughtful design.
 Inputs grow as ballots arrive: $i\InputOrd j$, read ``$j$ \emph{\inrel} $i$'', means that
@@ -492,9 +497,9 @@ a specification state.
 
 \begin{definition}[Specification state]
 \label{def:state}
-A \emph{specification state} $\sigma=(i,R)$ consists of a \emph{current input}
-$i$ and a \emph{remainder table} $R\subseteq P$ that contains a row with input
-$i$ and otherwise only rows whose inputs \inrelbase $i$.
+A \emph{specification state} $\sigma=(i,R)$ pairs a \emph{current input}
+$i$ and a \emph{remainder table} $R\subseteq P$, which contains a row with input
+$i$ and only rows whose inputs \inrelbase $i$.
 \end{definition}
 
 % The events defined below only ever remove rows.
@@ -535,9 +540,9 @@ first is $\{\bot\}$ and the second, shaded, is $\{\bot,a,b\}$. Formally:
 \begin{definition}[Fiber, upper fiber]
 \label{def:fiber}
 Let $R$ be a table and $k$ an input.  The \emph{fiber} of $R$ at $k$ is
-$R(k)=\pi_{\mathrm{out}}(R[\mathrm{in}=k])$, the outputs paired with $k$.  The
+$R(k)=\pi_{\mathrm{out}}(R[\mathrm{in}=k])$.  The
 \emph{upper fiber} of $R$ at $k$ is $\pi_{\mathrm{out}}(R[\mathrm{in}\InputGe
-k])$, the outputs paired with $k$ or with any input that \inrel $k$.
+k])$.
 \end{definition}
 
 A state is determined when only one output remains possible, as in panel~(c),
@@ -552,7 +557,7 @@ We say $\sigma$ is \emph{determined} when $|\pi_{\mathrm{out}}(R)|=1$.
 
 \paragraph{Output events and \commitments.}
 Inputs arrive from the environment, but outputs are the system's to choose, and
-once emitted they cannot be retracted.  Emitting $\bot$ in panel~(b) is safe,
+once emitted they may have been observed and cannot be retracted.  Emitting $\bot$ in panel~(b) is safe,
 since every output still possible builds on it; emitting $a$ there would not
 be, since $b$ is still possible.
 
@@ -582,22 +587,23 @@ contradicting $o$ later on, when the environment may already have acted on it.
 
 \begin{definition}[Output event, canonical \commitment]
 \label{def:output-event}
-At a state $(i,R)$ with current output $o$, the \emph{output event}
+At the state $(i,R)$ with current output $o$, the \emph{output event}
 $\mathsf{output}(o)$ atomically keeps only the rows whose outputs \outrelbase $o$,
-and then emits $o$:
+and emits $o$:
 \begin{equation}
   (i,R)\xrightarrow{\mathsf{output}(o)}\bigl(i,\ R[\mathrm{out}\OutputGe o]\bigr).
   \label{eq:output-action}
 \end{equation}
-If $o$ is not legal at $(i,R)$, the event first removes the rows whose outputs
-do not \outrelbase $o$; this removal is $o$'s \emph{canonical \commitment} $x_o$,
-after which $o$ is legal.
+If $o$ is not legal at $(i,R)$, the event removes the rows whose outputs
+do not \outrelbase $o$; this is $o$'s \emph{canonical \commitment} $x_o$,
+making $o$ legal.
 \end{definition}
 
 An output event thus always emits a legal output, and applies a \commitment
-exactly when its output was not already legal.  At a determined state the
-current output is the only future output, so it is legal, and every event
-leads to another determined state with that output.
+exactly when its output was not already legal.  At a determined state there
+is only one remaining output, so it is legal.
+% , and every event
+% leads to another determined state with that output.
 
 \begin{figure}[t]
   \centering
@@ -638,22 +644,23 @@ leads to another determined state with that output.
 Figure~\ref{fig:nonmonotone-frame} considers a variant of our example that
 changes only the output order $\OutputOrd$: it defines a new spec in which distinct outputs are incomparable.
 Under this order (called the \emph{equality order}), no output \outrel both
-$\bot$ and a future winner, so $\bot$ is not legal at $ab\cdot$, and emitting it applies
+$\bot$ and a future winner, so $\bot$ is not legal at $ab\cdot$; emitting it applies
 $x_\bot$, which removes $(aba,a)$ and $(abb,b)$.  That change in the output
 order is Functional CALM in miniature: the spec is monotone under the original
-order, so later outputs \outrelbase every earlier one; under the equality order
+order, where later outputs \outrelbase every earlier one; under the equality order
 it is non-monotone, and some outputs can be emitted only with a \commitment.
 
 Panel~(d) of Figure~\ref{fig:election-frames}, by contrast, reflects a
 \commitment that the spec does not require.  A \emph{system} that implements a
-spec may make one through a \emph{\commitment event}.  Here the system acts as
+spec may make one through a \emph{\commitment event}.  We return to the original output order,
+but here the system acts as
 a registrar that, when it emits $\bot$ at $ab\cdot$, also closes the polls,
-removing the still-possible rows $aba$ and $abb$ and keeping the current input
+removing the still-possible rows $(aba,a)$ and $(abb,b)$ and keeping the current input
 unchanged.  The output was already legal; every output still possible
 \outrelpast $\bot$.  After the event, the upper fiber is determined at
-$\{\bot\}$.  Closing the polls was a \commitment the registrar chose to make, unforced by output.
-Section~\ref{sec:systems} models such choices; a spec itself has only input and
-output events.
+$\{\bot\}$.  Closing the polls was a \commitment the registrar chose to make, unforced by output order.
+A spec itself has only input and output events. We return to \commitment events in
+Section~\ref{sec:systems}.
 
 \paragraph{Runs and consistency.}
 Runs are the foundation of the consistency side of CALM.  A spec's runs are
@@ -688,16 +695,16 @@ reach a common state only if some later output extends what each has emitted.
 Consider the rows $(ab\cdot,\bot)$ and $(aba,a)$ under the equality order.
 Their inputs have the \emph{common \indesc} $aba$, an input that \inrel both.
 Suppose one run emits $\bot$ at $ab\cdot$, and another receives $aba$ and
-emits $a$.  No output at $aba$ \outrel both $\bot$ and $a$, so the rows have
+emits $a$.  No output at $aba$ \outrel both $\bot$ and $a$ under the equality order, so the rows have
 no \emph{common \outnoun} there, and the two runs can never reach a common
 state.
 
 This motivates our first use of confluence, for rows.  We say that rows are
-\emph{confluent at} $j$ when they have a common \outnoun at $j$.  A set of rows is
-\emph{row-consistent} when it is confluent at every common \indesc of its
+\emph{confluent at} $j$ when they have a common \outnoun at $j$.  The rows are also
+\emph{row-consistent} when they are confluent at every common \indesc of its
 inputs, and \emph{row-inconsistent} otherwise.  When the context is clearly
 about rows, we say simply \emph{consistent} or \emph{inconsistent}.
-Our example rows $(ab\cdot,\bot)$ and $(aba,a)$ are therefore inconsistent, so a run that emits $\bot$ at $ab\cdot$ must apply the canonical \commitment $x_\bot$.
+Our example rows $(ab\cdot,\bot)$ and $(aba,a)$ are therefore inconsistent under the equality order, so a run that emits $\bot$ at $ab\cdot$ must apply the canonical \commitment $x_\bot$.
 
 Runs follow the same pattern as rows: runs are \emph{confluent at} $j$ when they can
 reach a common state with current input $j$, and consistent when they are
@@ -706,15 +713,21 @@ runs are:
 
 \begin{definition}[Confluence at an input, consistency of a spec]
 \label{def:consistency}
-Runs ending at states $(i_1,R_1),\ldots,(i_k,R_k)$ are \emph{confluent at} a
-common \indesc $j$ of their current inputs when each can be continued to one
-common state with current input $j$.  The runs of an \spectype are
-\emph{consistent} when every finite family of them is confluent at every common
-\indesc of their current inputs.
+Finitely many runs, ending at states $(i_1,R_1),\ldots,(i_k,R_k)$, are
+\emph{confluent at} $j$, a common \indesc of their current inputs, when each
+can be continued to one common state at input $j$.  The runs of an \spectype
+are \emph{consistent} when every finite set of them is confluent at every
+common \indesc of their current inputs.
 \end{definition}
 
-Consistency as we define it has to hold after every output.  An inconsistent
-output, once emitted, can influence the environment, which in turn may generate
+Consistency ensures that runs never diverge irreparably: there is no
+``split brain''.  Whatever events a finite collection of runs contains, at any
+common \indesc of their current inputs, some state is reachable by every run
+and contradicts none of their outputs.  Consistency is a safety property of the
+spec's runs: it describes no protocol and guarantees no delivery or termination.
+
+Our definition is strict: consistency has to hold after every output.  An inconsistent
+output, once emitted, could influence the environment, which in turn could generate
 inputs based on that output, leading to unintended consequences.  This is what
 Lamport calls ``anomalous behavior''~\cite{lamport1978time}, and our
 definitions forbid it.  Nonetheless, output orders align our view with the ``eventual
@@ -733,11 +746,11 @@ happens: when the spec is not monotone.
 Monotonicity is a
 static property of a spec; consistency is an operational property
 of the runs it allows.  Functional CALM bridges the two: the runs are consistent exactly when
-the spec is monotone.
+the spec is monotone. The proof reduces consistency to a property of remainder tables, then to
+legality of outputs, and finally to monotonicity.
 
-Events are
-relational selections, and selections commute, so a run's remainder table
-depends only on its last input and the outputs it emitted:
+Events are relational selections, which commute, so a run's remainder table
+depends only on its last input and prior outputs:
 
 \begin{lemma}[Rows remaining after a run]
 \label{lem:run-residual}
@@ -748,8 +761,8 @@ output \outrel each $o_r$.
 \end{lemma}
 \proofinfull
 
-A set of runs can be continued to a common state exactly when their current
-remainder tables share a row at the target input:
+Confluence is an operational property of runs; it can be checked statically,
+on their current tables:
 
 \begin{proposition}[Survivor test]
 \label{prop:confluence}
@@ -767,10 +780,7 @@ every $R_r$.  Then $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$ brings
 every run to the same state, so the runs are confluent at $j$.  \fullproof
 \end{proof}
 
-Consistency thus ensures that runs never diverge irreparably: there is no
-``split brain''.  Whatever events a finite collection of runs contains, at any common extension of their current inputs, some state is reachable by every run
-and contradicts none of their outputs.  Consistency is a safety property of the spec's runs:
-it describes no protocol and guarantees no delivery or termination.  With the survivor test, consistency comes down to legality:
+With the survivor test, consistency comes down to legality:
 
 \begin{lemma}[Confluence and legality]
 \label{lem:confluence-legality}
