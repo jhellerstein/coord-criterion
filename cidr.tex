@@ -82,6 +82,9 @@
 \newcommand{\fullproof}{Complete proof in the full paper~\cite{hellerstein2026completecalmfull}.}
 % \proofinfull: a one-line proof with tighter vertical space than the class's
 % proof environment (topsep 2pt instead of 6pt plus 6pt); same label and QED.
+\newcommand{\novote}{\texttt{\_}}
+
+
 \makeatletter
 \newcommand{\proofinfull}{\par\pushQED{\qed}\normalfont\topsep2\p@\relax
   \trivlist\item[\@proofindent\hskip\labelsep{\@proofnamefont\proofname\@addpunct{.}}]%
@@ -181,18 +184,17 @@ question for one class of programs, consistency models, or design patterns, in
 formalisms that cannot be compared or combined.  This leaves developers
 guessing.
 
-The CALM Theorem gives a crisp, bidirectional criterion: a problem has a
-consistent, coordination-free distributed implementation exactly when it is
-monotonic~\cite{hellerstein2020keeping}.  Its proof covers a restricted
-setting: Datalog programs, as in the original
-conjecture~\cite{hellerstein2010declarative}, evaluated by relational
-transducer networks~\cite{ameloot2013relational}.  The CAP Theorem states that
-a networked shared-data system cannot be both consistent and available during
-a partition~\cite{brewer2000towards,brewer2012cap}.  Its proof covers another
-restricted setting: linearizable registers~\cite{gilbert2002cap}.  Both results
-are invoked in these broad forms: CALM as a rule that monotone programs need no
-coordination, CAP as a general constraint on distributed systems.  The
-statements outgrew the proofs.
+CALM's answer is a crisp, bidirectional criterion: a problem has a consistent,
+coordination-free distributed implementation exactly when it is
+monotonic~\cite{hellerstein2020keeping,hellerstein2010declarative}. Its proof
+covers a restricted setting: Datalog programs evaluated by relational transducer
+networks~\cite{ameloot2013relational}. CAP's answer is that a networked
+shared-data system cannot be both consistent and available during a
+partition~\cite{brewer2000towards,brewer2012cap}. Its proof covers another
+restricted setting: linearizable registers~\cite{gilbert2002cap}. Both are
+invoked broadly: CALM as a rule that monotone programs need no coordination, CAP
+as a general constraint on distributed systems. The folklore outgrew the
+proofs.
 
 The apparent connection between CALM and CAP was never established in a common
 formalism, and nearby results only complicate the picture. CRDTs use
@@ -222,7 +224,7 @@ coordination is necessary and sufficient for the stages after it.
 In systems, as in life, our possibilities narrow over time. Sometimes the world
 moves on, and possibilities are lost to us. Sometimes possibilities disappear
 because we are forced to decide among them. A
-decision is fateful when it rules out a possibility that no remaining alternative
+decision is fateful when it commits us: it rules out a possibility that no remaining alternative
 subsumes. When must a system make a fateful decision?
 
 We ground the problem in a simple model of \emph{\spectype[s]}, or \emph{specs}
@@ -260,7 +262,7 @@ and Monotonicity (\S\ref{sec:functional-calm}).  Our Consistency definition is g
 \emph{confluent} as input grows: at any input extending all of the runs, they still reach a
 common state.  Applied to different specs,
 this one definition captures classical consistency models, from eventual consistency of replicated data
-through linearizability, serializability and other isolation levels.
+through linearizability, serializability and other isolation levels (\S\ref{sec:instances}).
 It also captures consistency of application specs.
 
 A spec with one output per input is a function, and its monotonicity is standard: $i\InputOrd j$
@@ -291,13 +293,13 @@ partition.  The Gilbert--Lynch CAP Theorem~\cite{gilbert2002cap} follows directl
 % \commitments.
 Our criterion identifies exactly the \commitments a spec's
 outputs require, independent of
-how they are implemented: via locks, barriers, consensus, etc.
-An implementation is then correct when its mechanisms enforce those \commitments.
+how they are implemented. %: via locks, barriers, consensus, etc.
+An implementation is correct when its mechanisms enforce those \commitments.
 In a composition of specs,
 coordination is \emph{tight} when an upstream stage makes every \commitment the
 composition needs (sufficient), and no others
 (necessary).  Guard Tightening shows how to order the upstream's
-outputs to achieve this.  In state-machine replication, for example, the consensus
+output domain to achieve this.  In state-machine replication, for example, the consensus
 log makes every \commitment; the replicated store needs none, so any
 coordination it employs is overhead (\S\ref{sec:composition}).
 
@@ -307,7 +309,7 @@ We make contributions in four categories:
 \noindent
 \emph{1. A unified model.} A system's observable behavior is captured via
         \spectype[s], whose runs are sequences of input and output events;
-        systems add \commitment events of their own. Consistency is defined as
+        systems may add additional \commitment events of their own. Consistency is defined as
         confluence of a spec's runs as input grows, unifying general consistency models,
         application-specific requirements, and their distributed executions.
 
@@ -361,51 +363,51 @@ covers the Datalog-centric CALM literature and CRDTs.
   \newcommand{\rowhdr}{\toprule $\mathrm{in}$ & $\mathrm{out}$ \\ \midrule}
   \setlength{\tabcolsep}{6pt}
   \begin{tabular}[t]{@{}l c@{}}
-    \multicolumn{2}{@{}l}{(a) Initial state, current input $a\cdot\cdot$}\\
+    \multicolumn{2}{@{}l}{(a) Initial state, current input $a\novote\novote$}\\
     \rowhdr
-    \sh{$\mathbf{a\cdot\cdot}$} & \sh{$\bot$} \\
-    $ab\cdot$ & \sh{$\bot$} \\
+    \sh{$\mathbf{a\novote\novote}$} & \sh{$\bot$} \\
+    $ab\novote$ & \sh{$\bot$} \\
     $aba$ & \sh{$a$} \\
     $abb$ & \sh{$b$} \\
-    $aa\cdot$ & \sh{$a$} \\
+    $aa\novote$ & \sh{$a$} \\
     $aaa$ & \sh{$a$} \\
     $aab$ & \sh{$a$} \\
-    $a\cdot a$ & \sh{$a$} \\
-    $a\cdot b$ & \sh{$\bot$} \\
+    $a\novote a$ & \sh{$a$} \\
+    $a\novote b$ & \sh{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{\bot,a,b\}$; undetermined}\\
     \multicolumn{2}{@{}l}{\footnotesize $\bot$ needs no \commitment}
   \end{tabular}
   \hfill
   \begin{tabular}[t]{@{}l c@{}}
-    \multicolumn{2}{@{}l}{(b) After $\mathsf{input}(ab\cdot)$}\\
+    \multicolumn{2}{@{}l}{(b) After $\mathsf{input}(ab\novote)$}\\
     \rowhdr
-    \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-    \sh{$\mathbf{ab\cdot}$} & \sh{$\bot$} \\
+    \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+    \sh{$\mathbf{ab\novote}$} & \sh{$\bot$} \\
     $aba$ & \sh{$a$} \\
     $abb$ & \sh{$b$} \\
-    \grayrow{$aa\cdot$} & \grayrow{$a$} \\
+    \grayrow{$aa\novote$} & \grayrow{$a$} \\
     \grayrow{$aaa$} & \grayrow{$a$} \\
     \grayrow{$aab$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote a$} & \grayrow{$a$} \\
+    \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{\bot,a,b\}$; undetermined}\\
     \multicolumn{2}{@{}l}{\footnotesize $\bot$ needs no \commitment}
   \end{tabular}
   \hfill
   \begin{tabular}[t]{@{}l c@{}}
-    \multicolumn{2}{@{}l}{(c) After $\mathsf{input}(aa\cdot)$ instead}\\
+    \multicolumn{2}{@{}l}{(c) After $\mathsf{input}(aa\novote)$ instead}\\
     \rowhdr
-    \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-    \grayrow{$ab\cdot$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+    \grayrow{$ab\novote$} & \grayrow{$\bot$} \\
     \grayrow{$aba$} & \grayrow{$a$} \\
     \grayrow{$abb$} & \grayrow{$b$} \\
-    \sh{$\mathbf{aa\cdot}$} & \sh{$a$} \\
+    \sh{$\mathbf{aa\novote}$} & \sh{$a$} \\
     $aaa$ & \sh{$a$} \\
     $aab$ & \sh{$a$} \\
-    \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote a$} & \grayrow{$a$} \\
+    \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{a\}$; determined}\\
     \multicolumn{2}{@{}l}{\footnotesize $a$ needs no \commitment}
@@ -414,24 +416,24 @@ covers the Datalog-centric CALM literature and CRDTs.
   \begin{tabular}[t]{@{}l c@{}}
     \multicolumn{2}{@{}l}{(d) After (b), then polls closed}\\
     \rowhdr
-    \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-    \sh{$\mathbf{ab\cdot}$} & \sh{$\bot$} \\
+    \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+    \sh{$\mathbf{ab\novote}$} & \sh{$\bot$} \\
     \grayrow{$aba$} & \grayrow{$a$} \\ \strikerow
     \grayrow{$abb$} & \grayrow{$b$} \\ \strikerow
-    \grayrow{$aa\cdot$} & \grayrow{$a$} \\
+    \grayrow{$aa\novote$} & \grayrow{$a$} \\
     \grayrow{$aaa$} & \grayrow{$a$} \\
     \grayrow{$aab$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote a$} & \grayrow{$a$} \\
+    \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{\bot\}$; determined}\\
     \multicolumn{2}{@{}l}{\footnotesize $\bot$ is the result}
   \end{tabular}
-  \caption{The election spec and states reached from it, limited to rows
-  whose input \inrel $a\cdot\cdot$.  Bold: current input; shaded: the current
-  input and its upper fiber.  Gray: lost after an input event; struck
+  \caption{The election spec and states it reaches, limited to rows
+  \inrelpart input $a\novote\novote$.  Bold text: current input; shaded: current
+  input and its upper fiber.  Gray text: lost after an input event; struck
   through if removed by a \commitment.  Panels (b)
-  and (c) follow input events.  In (d) the registrar closes the polls, a \commitment that emitting
+  and (c) follow alternate input events.  In (d) the registrar closes the polls, a \commitment that emitting
   $\bot$ does not require, and emits $\bot$.}
   \label{fig:election-frames}
 \end{figure*}
@@ -441,10 +443,10 @@ Figure~\ref{fig:election-frames}.  Three voters each cast at most one immutable
 ballot for $a$ or $b$.  The output is whichever candidate has a majority, or
 $\bot$ while there is none.  An input is a vector of the ballots received so
 far, one entry per voter, with a dot for a ballot not yet received.  We write
-it as a string: $ab\cdot$ means $v_1$ voted $a$, $v_2$ voted $b$, and $v_3$'s
+it as a string: $ab\novote$ means $v_1$ voted $a$, $v_2$ voted $b$, and $v_3$'s
 ballot has not arrived.  Each row of the figure's tables pairs the ballots
 received so far with the permitted result.  For brevity, the figure shows only
-inputs \inrelpart $a\cdot\cdot$.
+inputs \inrelpart $a\novote\novote$.
 
 \paragraph{Specs and monotonicity.}
 A spec is a possibility table for a function over ordered types.
@@ -464,13 +466,13 @@ function $f:I\to O$.
 
 Our examples use partial orders, but our results need less.
 When we say \emph{order}, we mean a \emph{preorder}: a reflexive, transitive
-relation. Antisymmetry is not required; two distinct values may each be below the other
-and are then equivalent.
+relation. Antisymmetry is not required; two distinct values may each be below the other,
+making them equivalent.
 
 The two orders require thoughtful design.
 Inputs grow as ballots arrive: $i\InputOrd j$, read ``$j$ \emph{\inrel} $i$'', means that
-$j$ has everything $i$ has and possibly more. So $ab\cdot$ \inrel $a\cdot\cdot$,
-while $aa\cdot$ and $ab\cdot$ are incomparable. Outputs grow as announcements
+$j$ has everything $i$ has and possibly more. So $ab\novote$ \inrel $a\novote\novote$,
+while $aa\novote$ and $ab\novote$ are incomparable. Outputs grow as announcements
 say more: $o\OutputOrd u$, read ``$u$ \outrel $o$'', means that $u$ makes every
 claim $o$ makes. Either winner \outrel $\bot$, which claims nothing, while $a$
 and $b$ are incomparable. A functional spec is monotone when growing input only
@@ -488,7 +490,7 @@ $\Spec$ is \emph{monotone} if
 \end{definition}
 
 The election is monotone: to give an example, the input sequence
-$a\cdot\cdot\InputOrd ab\cdot\InputOrd aba$ produces the output sequence
+$a\novote\novote\InputOrd ab\novote\InputOrd aba$ produces the output sequence
 $\bot\OutputOrd\bot\OutputOrd a$.
 
 \paragraph{States and input events.}
@@ -512,8 +514,8 @@ remainder tables compactly, we use a shorthand for relational selection: a
 predicate in square brackets selects rows, so $P[\mathrm{in}\InputGe i]$ holds
 the rows of $P$ whose input \inrel $i$, and commas separate conjuncts, as in
 $R[\mathrm{in}\InputGe j,\ \mathrm{out}\OutputGe o]$.  In
-Figure~\ref{fig:election-frames}(b), $P[\mathrm{in}\InputGe ab\cdot]$ is the
-three rows not grayed out.  We write
+Figure~\ref{fig:election-frames}(b), $P[\mathrm{in}\InputGe ab\novote]$ is the
+three rows not in gray font.  We write
 $\pi_{\mathrm{out}}(R)$ for the set of outputs in $R$.  A run starts from the
 \emph{canonical state} at its first input, which has received $i$, emitted
 nothing, and removed no rows:
@@ -522,7 +524,7 @@ nothing, and removed no rows:
     \label{eq:canonical-state}
 \end{equation}
 
-When $v_2$'s ballot for $b$ arrives, rows such as $aa\cdot$ no longer extend
+When $v_2$'s ballot for $b$ arrives, rows such as $aa\novote$ no longer extend
 the input, and they are lost: the world has moved on, and panel~(b) results.
 For a legal input $j$, the \emph{input event}
 \begin{equation}
@@ -537,7 +539,7 @@ $\mathsf{input}(k)$ has the effect of $\mathsf{input}(k)$ alone.
 Two sets of outputs matter in every state: those at the current
 input (its \emph{fiber}), and those at the current input or any input that
 \inrel it (its \emph{upper fiber}).  In panel~(b), the
-first is $\{\bot\}$ and the second, shaded, is $\{\bot,a,b\}$. Formally:
+fiber at $ab\novote$ is $\{\bot\}$ and the upper fiber, shaded, is $\{\bot,a,b\}$. Formally:
 
 \begin{definition}[Fiber, upper fiber]
 \label{def:fiber}
@@ -578,8 +580,8 @@ fateful decision of the introduction.
 \begin{definition}[\Commitment]
 \label{def:commitment}
 A \emph{\commitment} removes a nonempty set of rows from a state's remainder
-table and leaves the current input unchanged, such that no removed row $(k,u)$
-has a remaining row $(k,w)$ with $u\OutputOrd w$.
+table and leaves the current input unchanged, such that for every removed row $(k,u)$
+there is no remaining row $(k,w)$ with $u\OutputOrd w$.
 \end{definition}
 
 In a functional spec each input has one row, so a \commitment rules out the
@@ -617,11 +619,11 @@ is only one remaining output, so it is legal.
     \begin{tabular*}{\linewidth}[t]{@{}l@{\extracolsep{\fill}}c@{}}
       \toprule
       $\mathrm{in}$ & $\mathrm{out}$ \\ \midrule
-      \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-      \sh{$\mathbf{ab\cdot}$} & \sh{$\bot$} \\
+      \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+      \sh{$\mathbf{ab\novote}$} & \sh{$\bot$} \\
       \grayrow{$aba$} & \grayrow{$a$} \\ \strikerow
       \grayrow{$abb$} & \grayrow{$b$} \\ \strikerow
-      \grayrow{$aa\cdot$} & \grayrow{$a$} \\
+      \grayrow{$aa\novote$} & \grayrow{$a$} \\
     \end{tabular*}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.44\linewidth}
@@ -630,8 +632,8 @@ is only one remaining output, so it is legal.
       $\mathrm{in}$ (cont.) & $\mathrm{out}$ (cont.) \\ \midrule
       \grayrow{$aaa$} & \grayrow{$a$} \\
       \grayrow{$aab$} & \grayrow{$a$} \\
-      \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-      \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+      \grayrow{$a\novote a$} & \grayrow{$a$} \\
+      \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
       \bottomrule
     \end{tabular*}
     {\footnotesize upper fiber $\{\bot\}$; determined}
@@ -646,7 +648,7 @@ is only one remaining output, so it is legal.
 Figure~\ref{fig:nonmonotone-frame} considers a variant of our example that
 changes only the output order $\OutputOrd$: it defines a new spec in which distinct outputs are incomparable.
 Under this order (called the \emph{equality order}), no output \outrel both
-$\bot$ and a future winner, so $\bot$ is not legal at $ab\cdot$; emitting it applies
+$\bot$ and a future winner, so $\bot$ is not legal at $ab\novote$; emitting it applies
 $x_\bot$, which removes $(aba,a)$ and $(abb,b)$.  That change in the output
 order is Functional CALM in miniature: the spec is monotone under the original
 order, where later outputs \outrelbase every earlier one; under the equality order
@@ -656,7 +658,7 @@ Panel~(d) of Figure~\ref{fig:election-frames}, by contrast, reflects a
 \commitment that the spec does not require.  A \emph{system} that implements a
 spec may make one through a \emph{\commitment event}.  We return to the original output order,
 but here the system acts as
-a registrar that, when it emits $\bot$ at $ab\cdot$, also closes the polls,
+a registrar that, when it emits $\bot$ at $ab\novote$, also closes the polls,
 removing the still-possible rows $(aba,a)$ and $(abb,b)$ and keeping the current input
 unchanged.  The output was already legal; every output still possible
 \outrelpast $\bot$.  After the event, the upper fiber is determined at
@@ -678,7 +680,7 @@ states such runs reach are \emph{reachable without \commitment}.
 \end{definition}
 
 % Different runs may retain different rows.  Under the equality order, rows
-% $(ab\cdot,\bot)$ and $(aba,a)$ have the \emph{common \indesc} $aba$, an input
+% $(ab\novote,\bot)$ and $(aba,a)$ have the \emph{common \indesc} $aba$, an input
 % that \inrel both of their inputs, but no \emph{common \outnoun}: no output at
 % $aba$ \outrel both $\bot$ and $a$.
 
@@ -694,9 +696,9 @@ states such runs reach are \emph{reachable without \commitment}.
 
 Different runs may retain different rows.  Intuitively, two runs can still
 reach a common state only if some later output extends what each has emitted.
-Consider the rows $(ab\cdot,\bot)$ and $(aba,a)$ under the equality order.
+Consider the rows $(ab\novote,\bot)$ and $(aba,a)$ under the equality order.
 Their inputs have the \emph{common \indesc} $aba$, an input that \inrel both.
-Suppose one run emits $\bot$ at $ab\cdot$, and another receives $aba$ and
+Suppose one run emits $\bot$ at $ab\novote$, and another receives $aba$ and
 emits $a$.  No output at $aba$ \outrel both $\bot$ and $a$ under the equality order, so the rows have
 no \emph{common \outnoun} there, and the two runs can never reach a common
 state.
@@ -706,8 +708,8 @@ This motivates our first use of confluence, for rows.  We say that rows are
 \emph{row-consistent} when they are confluent at every common \indesc of their
 inputs, and \emph{row-inconsistent} otherwise.  When the context is clearly
 about rows, we say simply \emph{consistent} or \emph{inconsistent}. Our example
-rows $(ab\cdot,\bot)$ and $(aba,a)$ are therefore inconsistent under the
-equality order, so a run that emits $\bot$ at $ab\cdot$ must apply the canonical
+rows $(ab\novote,\bot)$ and $(aba,a)$ are therefore inconsistent under the
+equality order, so a run that emits $\bot$ at $ab\novote$ must apply the canonical
 \commitment $x_\bot$.
 
 Runs follow the same pattern of definitions as rows, and a spec is consistent when all of its runs are:
@@ -1250,7 +1252,7 @@ representation in a system's \commitment basis.
 The converse of the lemma is not true because systems can choose to do less
 than canonical runs allow.  Systems may constrain their runs arbitrarily, and
 their remainder tables may lack rows that their canonical runs keep.  So a spec's runs
-can be consistent while a system's runs are not.  The registrar is an example: after closing the polls at $ab\cdot$, it cannot
+can be consistent while a system's runs are not.  The registrar is an example: after closing the polls at $ab\novote$, it cannot
 accept the late ballot $aba$.  Under the original output order, a canonical run
 can emit $\bot$, accept $aba$, and emit $a$.
 
