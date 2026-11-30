@@ -403,11 +403,8 @@ Prop. `prop:exposability` with `eq:safe-exposure` are in Appendix
   event to rule out `k`.  This is formalized by
   `«def:canonical-commitment/subsumed-keeps-fiber»`. -/
 
-  /-- §3.2: "`o` is a legal output at a state when `Excluded_o` is empty;
-  `output(o)` then applies no commitment.  With
-  several outputs at one input, this is more permissive than in the functional
-  case, since an output event may remove rows by output subsumption without a
-  commitment."
+  /-- §3.2: "In the functional case every removed row is excluded, so `x_o` is
+  as before."
 
   In the functional case, `Subsumed_o` is empty, so every removed row belongs
 to `Excluded_o`; at each such input, the event excludes its sole output and
