@@ -204,8 +204,8 @@ theorem «eq:input-event/legal-expands» {I O : Type} [PO I] [PO O] {sp : Spec I
 /-- Fig. `fig:election-frames`(b): "After `input(ab_)` … upper fiber `{⊥,a,b}`;
 undetermined; `⊥` needs no commitment."  Text: "When `v₂`'s ballot for `b`
 arrives, rows such as `aa_` no longer extend the input, and they are lost: the
-world has moved on, and panel (b) results." and "In panel (b), the first is
-`{⊥}` and the second, shaded, is `{⊥,a,b}`."  The input event takes `σ_P(a__)`
+world has moved on, and panel (b) results." and "In panel (b), the fiber at
+`ab_` is `{⊥}` and the upper fiber, shaded, is `{⊥,a,b}`."  The input event takes `σ_P(a__)`
 to `σ_P(ab_)`; "`⊥` needs no commitment" is "`⊥` is a legal output". -/
 theorem «fig:election-frames/b» :
     Step (canon elec bad) (.input bab) (canon elec bab) ∧
@@ -244,8 +244,8 @@ theorem «eq:canonical-state/input-moves-canonical» {I O : Type} [PO I] [PO O]
 
 /-- "Two sets of outputs matter in every state: those at the current
 input (its *fiber*), and those at the current input or any input that extends
-it (its *upper fiber*).  In panel (b), the first is `{⊥}` and the second,
-shaded, is `{⊥,a,b}`."
+it (its *upper fiber*).  In panel (b), the fiber at `ab_` is `{⊥}` and the
+upper fiber, shaded, is `{⊥,a,b}`."
 
 **Def. `def:fiber`** (Fiber, upper fiber).  "Let `R` be a table and `k` an
 input.  The *fiber* of `R` at `k` is `R(k) = π_out(R[in = k])`, the outputs
