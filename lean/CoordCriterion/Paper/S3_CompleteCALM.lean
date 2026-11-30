@@ -273,9 +273,13 @@ that `P(i) ⊑ P(j)` whenever `i ≼ j`."  Lean:
 abbrev «eq:joint-output-order» {O : Type} [PO O] (A B : O → Prop) : Prop :=
   JointLift A B
 
-/-- **Def. `def:lifted-monotonicity`** (Lifted Monotonicity).  "for every
-`i ≼ j` and every nonempty finite `X ⊆ P(i)`, some `u ∈ P(j)` extends every
-member of `X`; that is, … `i ≼ j ⟹ P(i) ⊑ P(j)`." -/
+/-- **Def. `def:lifted-monotonicity`** (Lifted Monotonicity).  "An I/O
+specification satisfies *Lifted Monotonicity*, and is called *lifted
+monotone*, or just *monotone*, when it satisfies Relational Monotonicity and
+has directed fibers.  Equivalently, for every `i ≼ j` and every nonempty finite
+`X ⊆ P(i)`, some `u ∈ P(j)` extends every member of `X`; that is, …
+`i ≼ j ⟹ P(i) ⊑ P(j)`."  Lean: `Spec.LiftedMono` is the second form; its
+equivalence with the first is `«def:lifted-monotonicity/relmono-directed»`. -/
 abbrev «def:lifted-monotonicity» {I O : Type} [PO I] [PO O] (sp : Spec I O) : Prop :=
   sp.LiftedMono
 
@@ -290,8 +294,7 @@ theorem «def:lifted-monotonicity/functional» {I O : Type} [PO I] [PO O] {sp : 
     (hf : sp.Functional) : sp.LiftedMono ↔ sp.MonotoneF :=
   liftedMono_iff_monoF hf
 
-/-- After Def. `def:lifted-monotonicity`: "In general it is exactly Relational
-Monotonicity together with directed fibers.  Taking `X` to be a single output
+/-- After Def. `def:lifted-monotonicity`: "The two forms of the definition agree.  Taking `X` to be a single output
 gives Relational Monotonicity, and taking `j=i` gives directed fibers.
 Conversely, take `i ≼ j` and a finite nonempty `X ⊆ P(i)`.  Relational
 Monotonicity gives each member of `X` an output extension in `P(j)`, and since
