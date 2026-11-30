@@ -966,10 +966,11 @@ Monotonicity is functional monotonicity
 (Definition~\ref{def:functional-monotonicity}). 
 
 \paragraph{The row-consistency condition.}
-Lifted Monotonicity is stated for one input and its extensions, but runs may
-emit outputs at incomparable inputs, say $o_1$ at $i_1$ and $o_2$ at $i_2$.
-Such runs can be reconciled only at a common extension $j$ of $i_1$ and $i_2$, which calls
-for a condition on rows at different inputs: they must be confluent at $j$.  The two conditions turn out to be equivalent.
+Lifted Monotonicity compares the outputs at one input with those at its
+extensions.  But runs may emit outputs at incomparable inputs, say $o_1$ at
+$i_1$ and $o_2$ at $i_2$, and such runs can be reconciled only at a common
+extension $j$ of both.  So we ask directly that the rows $(i_1,o_1)$ and
+$(i_2,o_2)$ be confluent at $j$.
 In the traceroute spec, one run may trace from \texttt{s} and emit
 $\{\texttt{s}{\to}\texttt{s1}\}$, while another traces from \texttt{t} and
 emits $\{\texttt{t}{\to}\texttt{s2}\}$.  At $\{\texttt{s},\texttt{t}\}$, which \inrel both inputs, the route set $\{\texttt{s}{\to}\texttt{s1},\ \texttt{t}{\to}\texttt{s2}\}$ \outrel both outputs.
@@ -984,6 +985,11 @@ set.  Two of its rows are confluent at the set's common \indesc $j$, and
 replacing them with one row at $j$ that \outrel both leaves a smaller set,
 until one row remains.
 
+Although it compares rows at different inputs, the condition is equivalent to
+Lifted Monotonicity:
+
+
+
 \begin{proposition}[Row-consistency form of Lifted Monotonicity]
 \label{prop:common-expansion-form}
 An \spectype satisfies Lifted Monotonicity if and only
@@ -992,8 +998,7 @@ if it satisfies the row-consistency condition.
 
 \begin{proof}[Proof sketch]
 First assume Lifted Monotonicity, and take rows $(i_r,o_r)$ with a common
-\indesc $j$.  Lifted Monotonicity at $i_r\InputOrd j$ carries
-each $o_r$ to an extension $j$ in the fiber, and at $j$ itself it gives those
+\indesc $j$.  Lifted Monotonicity at $i_r\InputOrd j$ carries each $o_r$ to an extension in the fiber at $j$, and at $j$ itself it gives those
 a common extension.  Now assume the row-consistency condition.  Lifted
 Monotonicity is its special case in which all rows share one input.
 \fullproof
