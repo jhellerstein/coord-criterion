@@ -30,8 +30,8 @@ Library conventions used throughout (see `Foundations/Core.lean`):
 * a state `σ : State sp` has current input `σ.cur` and remainder table `σ.R`;
 * `R[in ⪰ j]` is `inputTable σ j`, `R[out ⪰ o]` is `outputTable σ o`.
 
-The election itself (`elec`, `elecEq`, ballots `bad = a··`, `bab = ab·`,
-`baba = aba`, `baa = aa·`, …) is defined in `CALM/Examples.lean` and
+The election itself (`elec`, `elecEq`, ballots `bad = a__`, `bab = ab_`,
+`baba = aba`, `baa = aa_`, …) is defined in `CALM/Examples.lean` and
 `Figures.lean`; `elec` uses the output-extension order on results (`⊥ ≼` each
 winner), `elecEq` the equality order.
 -/
@@ -42,18 +42,17 @@ open CC CC.CALM
 
 /-! ## The framework by example (`sec:election-story`, `sec:functional-specifications`, `sec:functional-events`, `sec:executions`) -/
 
-/-- Fig. `fig:election-frames` caption: "The election spec and states reached
-from it, limited to rows whose input extends `a··`."  Text: "For brevity, the
-figure shows only inputs extending `a··`."  The nine printed pairs
+/-- Fig. `fig:election-frames` caption: "The election spec and states it reaches, limited to inputs extending `a__`."  Text: "For brevity, the
+figure shows only inputs extending `a__`."  The nine printed pairs
 (`Figures.Elec.printed`) are exactly the rows of the election at inputs
-`⪰ a··`. -/
+`⪰ a__`. -/
 theorem «fig:election-frames/printed-rows» (k : Ballots) (o : Res) :
     (k, o) ∈ Figures.Elec.printed ↔ (bad ≼ k ∧ elec.P k o) :=
   Figures.Elec.printed_complete k o
 
-/-- Fig. `fig:election-frames`(a): "Initial state, current input `a··` …
+/-- Fig. `fig:election-frames`(a): "Initial state, current input `a__` …
 upper fiber `{⊥,a,b}`; undetermined; `⊥` needs no commitment."  Panel (a) is
-the canonical state `σ_P(a··)`; "upper fiber `{⊥,a,b}`" is stated as "every
+the canonical state `σ_P(a__)`; "upper fiber `{⊥,a,b}`" is stated as "every
 output occurs in some remaining row". -/
 theorem «fig:election-frames/a» :
     (∀ o : Res, ∃ k, (canon elec bad).R k o) ∧ ¬ Determined (canon elec bad) ∧
@@ -77,8 +76,8 @@ where `(I,≼)` and `(O,≼)` are ordered input and output types, and
 
 And, after the definition: "Our examples use partial orders, but our results
 need less.  When we say *order*, we mean a *preorder*: a reflexive, transitive
-relation.  Antisymmetry is not required; two distinct values may each be below
-the other and are then equivalent, as two paraphrases of one answer are."  Lean: the orders are the `PO` instances, which
+relation.  Antisymmetry is not required: two distinct values may each
+be below the other, making them equivalent, as two paraphrases of one answer are."  Lean: the orders are the `PO` instances, which
 are preorders (antisymmetry is the separate mixin `PO.Antisymm`), `Spec I O` bundles `P` with
 totality, and `Spec.Functional` is the functional dependency. -/
 abbrev «def:functional-specification» (I O : Type) [PO I] [PO O] :=
@@ -97,8 +96,8 @@ theorem «def:functional-specification/induced-function» {I O : Type} [PO I] [P
     exact ((hf i o).1 h).trans ((hf i o').1 h').symm
 
 /-- "Inputs grow as ballots arrive: `i ≼ j`, read '`j` *extends* `i`', means
-that `j` has everything `i` has and possibly more.  So `ab·` extends `a··`,
-while `aa·` and `ab·` are incomparable." -/
+that `j` has everything `i` has and possibly more.  So `ab_` extends `a__`,
+while `aa_` and `ab_` are incomparable." -/
 theorem «sec:election-story/input-order» :
     bad ≼ bab ∧ ¬ baa ≼ bab ∧ ¬ bab ≼ baa := by decide
 
@@ -139,7 +138,7 @@ theorem «def:functional-monotonicity/via-f» {I O : Type} [PO I] [PO O]
    fun h i j o u hij ho hu => by rw [(hf i o).1 ho, (hf j u).1 hu]; exact h i j hij⟩
 
 /-- "The election is monotone: to give an example, the input sequence
-`a·· ≼ ab· ≼ aba` produces the output sequence `⊥ ≼ ⊥ ≼ a`."  The election
+`a__ ≼ ab_ ≼ aba` produces the output sequence `⊥ ≼ ⊥ ≼ a`."  The election
 (output-extension order) is monotone, and the chain is as stated. -/
 theorem «sec:election-story/monotone» :
     elec.MonotoneF ∧
@@ -202,12 +201,12 @@ theorem «eq:input-event/legal-expands» {I O : Type} [PO I] [PO O] {sp : Spec I
     (σ : State sp) (j : I) (h : ∃ u, σ.R j u) : σ.cur ≼ j :=
   legal_above σ j h
 
-/-- Fig. `fig:election-frames`(b): "After `input(ab·)` … upper fiber `{⊥,a,b}`;
+/-- Fig. `fig:election-frames`(b): "After `input(ab_)` … upper fiber `{⊥,a,b}`;
 undetermined; `⊥` needs no commitment."  Text: "When `v₂`'s ballot for `b`
-arrives, rows such as `aa·` no longer extend the input, and they are lost: the
+arrives, rows such as `aa_` no longer extend the input, and they are lost: the
 world has moved on, and panel (b) results." and "In panel (b), the first is
-`{⊥}` and the second, shaded, is `{⊥,a,b}`."  The input event takes `σ_P(a··)`
-to `σ_P(ab·)`; "`⊥` needs no commitment" is "`⊥` is a legal output". -/
+`{⊥}` and the second, shaded, is `{⊥,a,b}`."  The input event takes `σ_P(a__)`
+to `σ_P(ab_)`; "`⊥` needs no commitment" is "`⊥` is a legal output". -/
 theorem «fig:election-frames/b» :
     Step (canon elec bad) (.input bab) (canon elec bab) ∧
       (∀ o : Res, ∃ k, (canon elec bab).R k o) ∧ ¬ Determined (canon elec bab) ∧
@@ -216,9 +215,9 @@ theorem «fig:election-frames/b» :
    elec_panel_b_undetermined, elec_panels_exposable.2.1⟩
 
 /-- Fig. `fig:election-frames`(b), the printed rows; caption: "Gray: lost
-after an input event."  Of the rows at inputs `⪰ a··`, exactly `(ab·,⊥)`,
+after an input event."  Of the rows at inputs `⪰ a__`, exactly `(ab_,⊥)`,
 `(aba,a)`, `(abb,b)` remain; every other printed row is gray because its input
-does not extend `ab·` (input loss). -/
+does not extend `ab_` (input loss). -/
 theorem «fig:election-frames/b-rows» (k : Ballots) (o : Res) (hk : bad ≼ k) :
     ((canon elec bab).R k o ↔
         ((k = bab ∧ o = .bot) ∨ (k = baba ∧ o = .win .a) ∨
@@ -285,7 +284,7 @@ theorem «sec:functional-events/determined-one-element» {I O : Type} [PO I] [PO
     Determined σ ↔ ∃ o, (∃ k, σ.R k o) ∧ ∀ k x, σ.R k x → x = o :=
   determined_upper_fiber σ
 
-/-- Fig. `fig:election-frames`(c): "After `input(aa·)` instead … upper fiber
+/-- Fig. `fig:election-frames`(c): "After `input(aa_)` instead … upper fiber
 `{a}`; determined; `a` needs no commitment."  Text: "A state is determined when
 only one output remains possible, as in panel (c), where input alone has
 settled the outcome." -/
@@ -448,14 +447,14 @@ theorem «sec:functional-events/stays-determined» {I O : Type} [PO I] [PO O]
 /-- Fig. `fig:nonmonotone-frame`: "Panel (b) under the equality order, after
 `output(⊥)`, wrapped to preserve space."  Panel: "(e) As (b), all outputs
 incomparable, `⊥` emitted … upper fiber `{⊥}`; determined."  Under `elecEq`,
-`output(⊥)` at `σ_P(ab·)` excludes `aba` and leaves the single row `(ab·,⊥)`. -/
+`output(⊥)` at `σ_P(ab_)` excludes `aba` and leaves the single row `(ab_,⊥)`. -/
 theorem «fig:nonmonotone-frame» :
     Excluded (canon elecEq bab) ⟨.bot⟩ baba ⟨winner baba⟩ ∧
       ∀ k o, outputTable (canon elecEq bab) ⟨.bot⟩ k o ↔ (k = bab ∧ o = ⟨.bot⟩) :=
   ⟨elecEq_bot_excludes, elecEq_bot_single_row⟩
 
-/-- "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab·`; emitting it applies `x_⊥`,
-which removes `(aba,a)` and `(abb,b)`."  Lean: at `σ_P(ab·)`, `⊥` is not a
+/-- "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab_`; emitting it applies `x_⊥`,
+which removes `(aba,a)` and `(abb,b)`."  Lean: at `σ_P(ab_)`, `⊥` is not a
 legal output under `elecEq`. -/
 theorem «sec:election-story/equality-order-commitment» :
     ¬ Exposable (canon elecEq bab) ⟨.bot⟩ :=
@@ -464,7 +463,7 @@ theorem «sec:election-story/equality-order-commitment» :
 /-- Fig. `fig:election-frames`(d): "After (b), then polls closed … upper fiber
 `{⊥}`; determined; `⊥` is the result."  Caption: "In (d) the registrar closes
 the polls, a commitment that emitting `⊥` does not require, and emits `⊥`."
-Text: "We return to the original output order, but here the system acts as a registrar that, when it emits `⊥` at `ab·`,
+Text: "We return to the original output order, but here the system acts as a registrar that, when it emits `⊥` at `ab_`,
 also closes the polls, removing the still-possible rows `(aba,a)` and `(abb,b)` and
 keeping the current input unchanged. … After the event, the upper fiber is
 determined at `{⊥}`."
@@ -473,7 +472,7 @@ Closing the polls is the commitment `Figures.closePolls` (a commitment in the
 sense of Def. `def:commitment`, §4.3); the registrar applies it in the
 commitment event `apply([closePolls])` and then emits `⊥` by `output(⊥)`, a
 run under any basis containing `closePolls`.  It ends at `panelD`, whose only
-row is `(ab·,⊥)`; the rows it removes beyond `(b)` are exactly `(aba,a)`,
+row is `(ab_,⊥)`; the rows it removes beyond `(b)` are exactly `(aba,a)`,
 `(abb,b)` (the struck rows); the state is determined with result `⊥`. -/
 theorem «fig:election-frames/d» :
     (Figures.closePolls (sp := elec)).app (canon elec bab) = some Figures.Elec.panelD ∧
@@ -490,7 +489,7 @@ theorem «fig:election-frames/d» :
 
 /-- Fig. `fig:election-frames` caption: "Gray: lost after an input event;
 struck through if removed by a commitment."  A printed row is absent from
-panel (d) iff its input does not extend `ab·` (gray) or it is one of the two
+panel (d) iff its input does not extend `ab_` (gray) or it is one of the two
 struck rows. -/
 theorem «fig:election-frames/d-gray» (k : Ballots) (o : Res) (hk : bad ≼ k) (hS : elec.P k o) :
     ¬ Figures.Elec.panelD.R k o ↔
@@ -508,7 +507,7 @@ theorem «fig:election-frames/bot-alone» :
 
 /-- Fig. `fig:nonmonotone-frame` caption: "The registrar's commitment in
 Figure `fig:election-frames`(d) is required here."  Panel (d)'s table is the
-table left by `output(⊥)` at `σ_P(ab·)` under the equality order. -/
+table left by `output(⊥)` at `σ_P(ab_)` under the equality order. -/
 theorem «fig:nonmonotone-frame/matches-d» (k : Ballots) (r : Res) :
     Figures.Elec.panelD.R k r ↔ outputTable (canon elecEq bab) ⟨.bot⟩ k ⟨r⟩ :=
   Figures.Elec.panelD_matches_e k r
@@ -564,7 +563,7 @@ abbrev «def:run/reachable-without-commitment» {I O : Type} [PO I] [PO O] {sp :
     (τ : State sp) : Prop :=
   ReachableCF τ
 
-/-- "Consider the rows `(ab·,⊥)` and `(aba,a)` under the equality order.
+/-- "Consider the rows `(ab_,⊥)` and `(aba,a)` under the equality order.
 Their inputs have the *common input extension* `aba`, an input that extends
 both. … No output at `aba` extends both `⊥` and `a` under the equality order, so the rows have no
 *common output extension* there …"  And: "Rows with a common output extension
@@ -578,12 +577,12 @@ theorem «sec:election-story/obstruction» :
   ⟨by show _ = _; rw [winner_bab], by show _ = _; rw [winner_baba], bab_le_baba, PO.refl _,
    fun ⟨_, _, h₁, h₂⟩ => by cases (show (⟨.bot⟩ : ResE) = ⟨.win .a⟩ from h₁.trans h₂.symm)⟩
 
-/-- "Suppose one run emits `⊥` at `ab·`, and another receives `aba` and
+/-- "Suppose one run emits `⊥` at `ab_`, and another receives `aba` and
 emits `a`.  … the two runs can never reach a common state."  And: "Our two
-rows `(ab·,⊥)` and `(aba,a)` are therefore inconsistent under the equality
-order, so a run that emits `⊥` at `ab·` must apply the canonical commitment
+rows `(ab_,⊥)` and `(aba,a)` are therefore inconsistent under the equality
+order, so a run that emits `⊥` at `ab_` must apply the canonical commitment
 `x_⊥`."  (Equality order.)  The two runs end at
-`(ab·, P[in ⪰ ab·, out ⪰ ⊥])` and `σ_P(aba)`.  Lean takes the second run
+`(ab_, P[in ⪰ ab_, out ⪰ ⊥])` and `σ_P(aba)`.  Lean takes the second run
 before it emits `a`; emitting `a` only removes rows, so the paper's pair is
 not confluent either. -/
 theorem «sec:election-story/not-reconciled» :
@@ -676,7 +675,7 @@ abbrev «eq:run-residual» {I O : Type} [PO I] [PO O] (sp : Spec I O) (i : I)
 
 /-- Example after Lemma `lem:run-residual`: "For example, in the
 equality-order variant of Figure `fig:nonmonotone-frame`, a run that emits `⊥`
-at `ab·` keeps `P[in ⪰ ab·, out ⪰ ⊥]`: the single row `(ab·,⊥)`, as the figure
+at `ab_` keeps `P[in ⪰ ab_, out ⪰ ⊥]`: the single row `(ab_,⊥)`, as the figure
 shows." -/
 theorem «lem:run-residual/example» (k : Ballots) (o : ResE) :
     outputTable (canon elecEq bab) ⟨.bot⟩ k o ↔ (k = bab ∧ o = ⟨.bot⟩) :=
@@ -748,9 +747,9 @@ theorem «lem:confluence-legality» {I O : Type} [PO I] [PO O] (sp : Spec I O) :
     runsLegal_iff_legalReachLegal sp⟩
 
 /-- Example after Lemma `lem:confluence-legality`: "In the election under the
-equality order, emitting `⊥` at `ab·` applies a commitment, since `⊥` is not
+equality order, emitting `⊥` at `ab_` applies a commitment, since `⊥` is not
 legal there, and the two runs of Section `sec:election-story` share no row at
-`aba`."  Lean also records the incomparable values `f(ab·) = ⊥`,
+`aba`."  Lean also records the incomparable values `f(ab_) = ⊥`,
 `f(aba) = a` and the resulting non-monotonicity; the commitment itself is
 `«sec:election-story/equality-order-commitment»`.  (Formerly
 `«thm:functional-calm/example»`; the example after the theorem is no longer in

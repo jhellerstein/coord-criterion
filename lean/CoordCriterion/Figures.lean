@@ -9,7 +9,7 @@ import CoordCriterion.Distributed.Systems
   Def. `def:commitment`), the claims of Sec. `sec:election-story` and
   Sec. `sec:functional-events` about it, and the printed rows and upper
   fibers of panels (a)–(d) (`Elec.*`).  The figure prints exactly the rows
-  whose input ⪰ `a··`, as its caption says (`Elec.printed_complete`).
+  whose input ⪰ `a__`, as its caption says (`Elec.printed_complete`).
 * Fig. `fig:ambiguity-frames`(f), transaction ordering (`Txn.*`), and
   (g)–(h), traceroute from several sources (`Trace.*`), as printed, with the
   claims of Sec. `sec:ambiguity-story`, Sec. `sec:lifted-monotonicity`,
@@ -83,8 +83,8 @@ open CC.CALM
 def babb : Ballots := ⟨some .a, some .b, some .b⟩   -- abb
 def baaa : Ballots := ⟨some .a, some .a, some .a⟩   -- aaa
 def baab : Ballots := ⟨some .a, some .a, some .b⟩   -- aab
-def ba_a : Ballots := ⟨some .a, none, some .a⟩      -- a·a
-def ba_b : Ballots := ⟨some .a, none, some .b⟩      -- a·b
+def ba_a : Ballots := ⟨some .a, none, some .a⟩      -- a_a
+def ba_b : Ballots := ⟨some .a, none, some .b⟩      -- a_b
 
 /-- The nine inputs printed in each panel, in order, with their outputs. -/
 def printed : List (Ballots × Res) :=
@@ -105,13 +105,13 @@ macro "ballot_cases" k:ident : tactic =>
              rcases b1 with _ | _ | _ <;> rcases b2 with _ | _ | _ <;>
              rcases b3 with _ | _ | _))
 
-/-- The inputs `⪰ a··` are nine: the seven printed ones and `a·a`, `a·b`. -/
+/-- The inputs `⪰ a__` are nine: the seven printed ones and `a_a`, `a_b`. -/
 theorem shown_inputs (k : Ballots) :
     bad ≼ k ↔ (k = bad ∨ k = bab ∨ k = baba ∨ k = babb ∨ k = baa ∨ k = baaa ∨ k = baab ∨
       k = ba_a ∨ k = ba_b) := by
   ballot_cases k <;> decide
 
-/-- The figure prints exactly the rows whose input `⪰ a··`: a pair is printed
+/-- The figure prints exactly the rows whose input `⪰ a__`: a pair is printed
 iff it is a row of the election at such an input. -/
 theorem printed_complete (k : Ballots) (o : Res) :
     (k, o) ∈ printed ↔ (bad ≼ k ∧ elec.P k o) := by
@@ -148,8 +148,8 @@ theorem upper_c (o : Res) : (∃ k, (canon elec baa).R k o) ↔ o = .win .a := b
   · rintro rfl; exact ⟨baa, (by decide : Res.win .a = winner baa), PO.refl _⟩
 
 /-- Panel (b): the rows at printed inputs that remain are exactly
-`(ab·,⊥)`, `(aba,a)`, `(abb,b)`; the other printed rows are subsumed by
-`input(ab·)` (their input does not extend `ab·`). -/
+`(ab_,⊥)`, `(aba,a)`, `(abb,b)`; the other printed rows are subsumed by
+`input(ab_)` (their input does not extend `ab_`). -/
 theorem panel_b (k : Ballots) (o : Res) (hk : bad ≼ k) :
     ((canon elec bab).R k o ↔
       ((k = bab ∧ o = .bot) ∨ (k = baba ∧ o = .win .a) ∨ (k = babb ∧ o = .win .b))) ∧
@@ -187,7 +187,7 @@ theorem close_after_voting (i : Ballots) (hfull : i.b1.isSome ∧ i.b2.isSome �
     ballot_cases i <;> ballot_cases k <;> decide
   · rfl
 
-/-- Panel (d)'s remainder table is the single row `(ab·, ⊥)`. -/
+/-- Panel (d)'s remainder table is the single row `(ab_, ⊥)`. -/
 theorem panelD_rows (k : Ballots) (o : Res) : panelD.R k o ↔ (k = bab ∧ o = .bot) := by
   constructor
   · rintro ⟨⟨hS, _⟩, rfl⟩
@@ -211,7 +211,7 @@ theorem panelD_struck (k : Ballots) (o : Res) :
   show ((o = winner k ∧ bab ≼ k) ∧ ¬ (k = bab ∧ o = .bot)) ↔ _
   ballot_cases k <;> rcases o with _ | ⟨_ | _⟩ <;> decide
 
-/-- The printed gray-only rows of (d) are those lost after `input(ab·)`;
+/-- The printed gray-only rows of (d) are those lost after `input(ab_)`;
 the current input is unchanged by the commitment. -/
 theorem panelD_gray (k : Ballots) (o : Res) (hk : bad ≼ k) (hS : elec.P k o) :
     ¬ panelD.R k o ↔ (¬ bab ≼ k ∨ (k = baba ∧ o = .win .a) ∨ (k = babb ∧ o = .win .b)) := by
@@ -294,7 +294,7 @@ theorem winner_determined (i : Ballots) (c : Cand) (h : winner i = .win c) :
   · exact hS.trans hm.symm
 
 /-- **Decisive ballot vs. closing the polls.**  (1) A decisive ballot
-(`input(aa·)` at panel (a)) reaches a determined state and every row it
+(`input(aa_)` at panel (a)) reaches a determined state and every row it
 removes is lost after input (its input no longer extends the current input).
 (2) Closing the polls at (b) reaches a determined state and every row it
 removes is at a legal input extending the current one (a commitment).

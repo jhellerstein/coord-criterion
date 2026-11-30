@@ -134,16 +134,16 @@ theorem «def:participant-run/is-run» {D : Type} {n : Nat} {sp : Spec I O}
   h.isRun
 
 /-- **Fig. participant-runs** (`fig:participant-runs`).  "Two histories
-from `σ_a = σ_P(a··)` to `σ_1 = (ab·, R_1)` … In Figure participant-runs, the
-input `ab·` reaches `q` directly or through a message from `p`.  The histories
-differ, but at either cut each participant run is `input(ab·)`, so both
+from `σ_a = σ_P(a__)` to `σ_1 = (ab_, R_1)` … In Figure participant-runs, the
+input `ab_` reaches `q` directly or through a message from `p`.  The histories
+differ, but at either cut each participant run is `input(ab_)`, so both
 endpoints are `(σ_1, σ_1)`."
 
 Lean, for the election `elec` and any message data `d`: the direct-delivery
 history `H_d` and the forwarded-delivery history `H_f` (where `p = 0` sends
-`m = (ab·, d)` and `q = 1` receives it) are both well formed, the endpoint of
-each final cut is `(σ_P(ab·), σ_P(ab·))`, and the histories differ.  Here
-`σ_1 = σ_P(ab·)`, whose table `R_1` is panel (b) of Fig. election-frames
+`m = (ab_, d)` and `q = 1` receives it) are both well formed, the endpoint of
+each final cut is `(σ_P(ab_), σ_P(ab_))`, and the histories differ.  Here
+`σ_1 = σ_P(ab_)`, whose table `R_1` is panel (b) of Fig. election-frames
 (`CC.Figures.Elec.panel_b`). -/
 theorem «fig:participant-runs» (D : Type) (d : D) :
     (Dist.Hd CALM.Res D CALM.bad CALM.bab).WF CALM.elec ∧
@@ -347,7 +347,7 @@ emitting `⊥` does not require that commitment.  Closing the polls is the regis
 decision, as fixing orderings is 2PL's."
 
 Lean: under any basis containing `closePolls`, the commitment event
-`apply([closePolls])` followed by `output(⊥)` from `σ_P(ab·)` is a run ending
+`apply([closePolls])` followed by `output(⊥)` from `σ_P(ab_)` is a run ending
 at panel (d); yet `⊥` is a legal output there and `Excluded_o` is empty, so
 `output(⊥)` needs no commitment. -/
 theorem «sec:systems/registrar» :
@@ -740,7 +740,7 @@ theorem «sec:systems/at-most-the-rows» {sp : Spec I O} {B : CommitmentBasis sp
 
 /-- §`sec:commitment-conflict`, before Prop. `prop:system-confluence`: "The
 registrar shows how a system's own commitment can block a confluence the spec
-allows: once it closes the polls at `ab·`, it can never reach a common state
+allows: once it closes the polls at `ab_`, it can never reach a common state
 with a canonical run that accepts `aba` and emits `a`.  To see exactly which
 rows a system gives up, we compare a run with its canonical run (Lemma
 canonical-equivalent).  An input or output event tests each row the same way in
@@ -833,12 +833,12 @@ theorem «prop:system-confluence/cut» {sp : Spec I O} {D : Type} {n : Nat}
         ¬ Dist.Removed (fun _ => True) (canon sp (init p)) (Deploy.toS ((H p).take (c p))) k u) :=
   ⟨Dist.confluentCut_iff hwf hcut hk, Dist.cut_confluence hwf hcut hk ρh hcan⟩
 
-/-- §`sec:commitment-conflict`: "For the registrar, closing the polls at `ab·`
+/-- §`sec:commitment-conflict`: "For the registrar, closing the polls at `ab_`
 puts in `Δ` every row with a late ballot, such as `(aba,a)` and `(abb,b)`.  Its
 table then has no row at `aba`, so no family of runs that includes it is
 confluent at `aba`."
 
-Lean: the registrar's run from `σ_P(ab·)` (`apply([closePolls])`, then
+Lean: the registrar's run from `σ_P(ab_)` (`apply([closePolls])`, then
 `output(⊥)`); its canonical run is `output(⊥)`.  The rows of the canonical
 table removed by the commitment event are exactly `(aba, a)` and `(abb, b)`,
 the rows with a late ballot; its own table, panel (d), has no row at `aba`; and
@@ -885,16 +885,16 @@ theorem «sec:commitment-conflict/own» {sp : Spec I O} (fam : List (State sp)) 
 
 /-- §`sec:commitment-conflict`: "A strategy that refuses such an output breaks
 this agreement.  Suppose the registrar, instead of applying the poll-closing
-commitment when it emits `⊥` at `ab·`, never announces a winner after `ab·`,
+commitment when it emits `⊥` at `ab_`, never announces a winner after `ab_`,
 although the spec allows it.  Its table still has the row `(aba,a)` and its
 `Δ` is empty, so the test finds a row it shares with a canonical run that
 accepts `aba` and emits `a`.  But the registrar never emits `a`, so its own
 continuations cannot reach that state."
 
-Lean: the registrar's run from `σ_P(ab·)` that emits `⊥` with no commitment
+Lean: the registrar's run from `σ_P(ab_)` that emits `⊥` with no commitment
 event removes no row by commitment and keeps `(aba, a)`; a canonical run from
 the same state accepts `aba` and emits `a`, and the two pass the Survivor test
-at `aba`.  That the strategy never announces a winner after `ab·` is the
+at `aba`.  That the strategy never announces a winner after `ab_` is the
 example's description of the strategy (`Dist.registrar_silent`). -/
 theorem «sec:commitment-conflict/silent-registrar» :
     ∃ ρ τ : State CALM.elec,

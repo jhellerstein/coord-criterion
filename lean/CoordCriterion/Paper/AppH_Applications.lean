@@ -140,7 +140,7 @@ condition fails, and Proposition `prop:common-expansion-form` applies."
 Generic in the input order and in the output type: `acc o` and `blk o` are the
 accepted and blocked facts, each growing with `⪯` (as componentwise `⊆`
 does), and disjointness is needed only in the fiber at `j`.  The election
-example that follows (the rows at `ab·` and `aba`, closing the polls, and the
+example that follows (the rows at `ab_` and `aba`, closing the polls, and the
 fixed list of voters) is prose and is not formalized. -/
 theorem «lem:blocking» {I O F : Type} [PO I] [PO O] {sp : Spec I O}
     (acc blk : O → F → Prop)

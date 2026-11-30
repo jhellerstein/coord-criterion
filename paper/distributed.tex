@@ -209,7 +209,7 @@ The converse of the lemma is not true because systems can choose to do less
 than canonical runs allow (Appendix~\ref{app:bases}).  Systems may constrain their runs arbitrarily, and
 their remainder tables may lack rows that their canonical runs keep.  So a spec's runs
 can be consistent while a system's runs are not.  The registrar is an example:
-after closing the polls at $ab\cdot$, it cannot accept the late ballot $aba$.
+after closing the polls at $ab\novote$, it cannot accept the late ballot $aba$.
 Under the original output order, a canonical run can emit $\bot$, accept
 $aba$, and emit $a$.
 
@@ -223,7 +223,7 @@ confluence depends on which rows those \commitments remove.
 \label{sec:commitment-conflict}
 
 The registrar shows how a system's own \commitment can block a confluence the
-spec allows: once it closes the polls at $ab\cdot$, it can never reach a common
+spec allows: once it closes the polls at $ab\novote$, it can never reach a common
 state with a canonical run that accepts $aba$ and emits $a$.  To see exactly
 which rows a system gives up, we compare a run with its canonical run
 (Lemma~\ref{lem:canonical-equivalent}).  An input or output event tests each
@@ -261,7 +261,7 @@ participant.  A continuation that adds events at each participant separately,
 with no messages, brings the cut to a common state exactly when those runs
 reach it (Section~\ref{sec:distributed-consistency}).
 
-For the registrar, closing the polls at $ab\cdot$ puts in $\Delta$ every row
+For the registrar, closing the polls at $ab\novote$ puts in $\Delta$ every row
 with a late ballot, such as $(aba,a)$ and $(abb,b)$.  Its table then has no row
 at $aba$, so no family of runs that includes it is confluent at $aba$.
 
@@ -272,7 +272,7 @@ then emit any output whose row at $k$ remains in its table.
 
 A strategy that refuses such an output breaks this agreement.  Suppose the
 registrar, instead of applying the poll-closing \commitment when it emits
-$\bot$ at $ab\cdot$, never announces a winner after $ab\cdot$, although the
+$\bot$ at $ab\novote$, never announces a winner after $ab\novote$, although the
 spec allows it.  Its table still has the row $(aba,a)$ and its $\Delta$ is
 empty, so the test finds a row it shares with a canonical run that accepts
 $aba$ and emits $a$.  But the registrar never emits $a$, so its own

@@ -20,51 +20,51 @@ Datalog-centric CALM literature and CRDTs.
   \newcommand{\rowhdr}{\toprule $\mathrm{in}$ & $\mathrm{out}$ \\ \midrule}
   \setlength{\tabcolsep}{6pt}
   \begin{tabular}[t]{@{}l c@{}}
-    \multicolumn{2}{@{}l}{(a) Initial state, current input $a\cdot\cdot$}\\
+    \multicolumn{2}{@{}l}{(a) Initial state, current input $a\novote\novote$}\\
     \rowhdr
-    \sh{$\mathbf{a\cdot\cdot}$} & \sh{$\bot$} \\
-    $ab\cdot$ & \sh{$\bot$} \\
+    \sh{$\mathbf{a\novote\novote}$} & \sh{$\bot$} \\
+    $ab\novote$ & \sh{$\bot$} \\
     $aba$ & \sh{$a$} \\
     $abb$ & \sh{$b$} \\
-    $aa\cdot$ & \sh{$a$} \\
+    $aa\novote$ & \sh{$a$} \\
     $aaa$ & \sh{$a$} \\
     $aab$ & \sh{$a$} \\
-    $a\cdot a$ & \sh{$a$} \\
-    $a\cdot b$ & \sh{$\bot$} \\
+    $a\novote a$ & \sh{$a$} \\
+    $a\novote b$ & \sh{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{\bot,a,b\}$; undetermined}\\
     \multicolumn{2}{@{}l}{\footnotesize $\bot$ needs no \commitment}
   \end{tabular}
   \hfill
   \begin{tabular}[t]{@{}l c@{}}
-    \multicolumn{2}{@{}l}{(b) After $\mathsf{input}(ab\cdot)$}\\
+    \multicolumn{2}{@{}l}{(b) After $\mathsf{input}(ab\novote)$}\\
     \rowhdr
-    \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-    \sh{$\mathbf{ab\cdot}$} & \sh{$\bot$} \\
+    \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+    \sh{$\mathbf{ab\novote}$} & \sh{$\bot$} \\
     $aba$ & \sh{$a$} \\
     $abb$ & \sh{$b$} \\
-    \grayrow{$aa\cdot$} & \grayrow{$a$} \\
+    \grayrow{$aa\novote$} & \grayrow{$a$} \\
     \grayrow{$aaa$} & \grayrow{$a$} \\
     \grayrow{$aab$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote a$} & \grayrow{$a$} \\
+    \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{\bot,a,b\}$; undetermined}\\
     \multicolumn{2}{@{}l}{\footnotesize $\bot$ needs no \commitment}
   \end{tabular}
   \hfill
   \begin{tabular}[t]{@{}l c@{}}
-    \multicolumn{2}{@{}l}{(c) After $\mathsf{input}(aa\cdot)$ instead}\\
+    \multicolumn{2}{@{}l}{(c) After $\mathsf{input}(aa\novote)$ instead}\\
     \rowhdr
-    \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-    \grayrow{$ab\cdot$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+    \grayrow{$ab\novote$} & \grayrow{$\bot$} \\
     \grayrow{$aba$} & \grayrow{$a$} \\
     \grayrow{$abb$} & \grayrow{$b$} \\
-    \sh{$\mathbf{aa\cdot}$} & \sh{$a$} \\
+    \sh{$\mathbf{aa\novote}$} & \sh{$a$} \\
     $aaa$ & \sh{$a$} \\
     $aab$ & \sh{$a$} \\
-    \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote a$} & \grayrow{$a$} \\
+    \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{a\}$; determined}\\
     \multicolumn{2}{@{}l}{\footnotesize $a$ needs no \commitment}
@@ -73,24 +73,24 @@ Datalog-centric CALM literature and CRDTs.
   \begin{tabular}[t]{@{}l c@{}}
     \multicolumn{2}{@{}l}{(d) After (b), then polls closed}\\
     \rowhdr
-    \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-    \sh{$\mathbf{ab\cdot}$} & \sh{$\bot$} \\
+    \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+    \sh{$\mathbf{ab\novote}$} & \sh{$\bot$} \\
     \grayrow{$aba$} & \grayrow{$a$} \\ \strikerow
     \grayrow{$abb$} & \grayrow{$b$} \\ \strikerow
-    \grayrow{$aa\cdot$} & \grayrow{$a$} \\
+    \grayrow{$aa\novote$} & \grayrow{$a$} \\
     \grayrow{$aaa$} & \grayrow{$a$} \\
     \grayrow{$aab$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-    \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+    \grayrow{$a\novote a$} & \grayrow{$a$} \\
+    \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
     \bottomrule
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{\bot\}$; determined}\\
     \multicolumn{2}{@{}l}{\footnotesize $\bot$ is the result}
   \end{tabular}
-  \caption{The election spec and states reached from it, limited to rows
-  whose input \inrel $a\cdot\cdot$.  Bold: current input; shaded: the current
-  input and its upper fiber.  Gray: lost after an input event; struck
+  \caption{The election spec and states it reaches, limited to inputs
+  \inrelpart $a\novote\novote$.  Bold text: current input; shaded: current
+  input and its upper fiber.  Gray text: lost after an input event; struck
   through if removed by a \commitment.  Panels (b)
-  and (c) follow input events.  In (d) the registrar closes the polls, a \commitment that emitting
+  and (c) follow different input events.  In (d) the registrar closes the polls, a \commitment that emitting
   $\bot$ does not require, and emits $\bot$.}
   \label{fig:election-frames}
 \end{figure*}
@@ -99,11 +99,11 @@ Consider the election illustrated in
 Figure~\ref{fig:election-frames}.  Three voters each cast at most one immutable
 ballot for $a$ or $b$.  The output is whichever candidate has a majority, or
 $\bot$ while there is none.  An input is a vector of the ballots received so
-far, one entry per voter, with a dot for a ballot not yet received.  We write
-it as a string: $ab\cdot$ means $v_1$ voted $a$, $v_2$ voted $b$, and $v_3$'s
+far, one entry per voter, with a blank for a ballot not yet received.  We write
+it as a string: $ab\novote$ means $v_1$ voted $a$, $v_2$ voted $b$, and $v_3$'s
 ballot has not arrived.  Each row of the figure's tables pairs the ballots
 received so far with the permitted result.  For brevity, the figure shows only
-inputs \inrelpart $a\cdot\cdot$.
+inputs \inrelpart $a\novote\novote$.
 
 \paragraph{Specs and monotonicity.}
 A spec is a possibility table for a function over ordered types.  To avoid
@@ -130,14 +130,14 @@ The spec induces the function
 \[f:(I,\InputOrd)\to(O,\OutputOrd)\]
 with $P=\{(i,f(i)):i\in I\}.$  Our examples use partial orders, but our results
 need less.  When we say \emph{order}, we mean a \emph{preorder}: a reflexive,
-transitive relation.  Antisymmetry is not required; two distinct values may
-each be below the other and are then equivalent, as two paraphrases of one
+transitive relation.  Antisymmetry is not required: two distinct values may
+each be below the other, making them equivalent, as two paraphrases of one
 answer are.
 
 The two orders require thoughtful design.
 Inputs grow as ballots arrive: $i\InputOrd j$, read ``$j$ \emph{\inrel} $i$'', means that
-$j$ has everything $i$ has and possibly more. So $ab\cdot$ \inrel $a\cdot\cdot$,
-while $aa\cdot$ and $ab\cdot$ are incomparable. Outputs grow as announcements
+$j$ has everything $i$ has and possibly more. So $ab\novote$ \inrel $a\novote\novote$,
+while $aa\novote$ and $ab\novote$ are incomparable. Outputs grow as announcements
 say more: $o\OutputOrd u$, read ``$u$ \outrel $o$'', means that $u$ makes every
 claim $o$ makes. Either winner \outrel $\bot$, which claims nothing, while $a$
 and $b$ are incomparable.
@@ -159,7 +159,7 @@ A functional \spectype $\Spec$, with induced function $f$, is
 \end{definition}
 
 The election is monotone: to give an example, the input sequence
-$a\cdot\cdot\InputOrd ab\cdot\InputOrd aba$ produces the output sequence
+$a\novote\novote\InputOrd ab\novote\InputOrd aba$ produces the output sequence
 $\bot\OutputOrd\bot\OutputOrd a$.
 
 \paragraph{States and input events.}
@@ -201,7 +201,7 @@ has received $i$ and emitted nothing,
   \label{eq:canonical-state}
 \end{equation}
 
-When $v_2$'s ballot for $b$ arrives, rows such as $aa\cdot$ no longer extend
+When $v_2$'s ballot for $b$ arrives, rows such as $aa\novote$ no longer extend
 the input, and they are lost: the world has moved on, and panel~(b) results.
 For a state $(i,R)$ and a legal input $j$ with $i\InputOrd j$, the \emph{input
 event}
@@ -321,11 +321,11 @@ remove rows, and a row at the current input always remains.
     \begin{tabular*}{\linewidth}[t]{@{}l@{\extracolsep{\fill}}c@{}}
       \toprule
       $\mathrm{in}$ & $\mathrm{out}$ \\ \midrule
-      \grayrow{$a\cdot\cdot$} & \grayrow{$\bot$} \\
-      \sh{$\mathbf{ab\cdot}$} & \sh{$\bot$} \\
+      \grayrow{$a\novote\novote$} & \grayrow{$\bot$} \\
+      \sh{$\mathbf{ab\novote}$} & \sh{$\bot$} \\
       \grayrow{$aba$} & \grayrow{$a$} \\ \strikerow
       \grayrow{$abb$} & \grayrow{$b$} \\ \strikerow
-      \grayrow{$aa\cdot$} & \grayrow{$a$} \\
+      \grayrow{$aa\novote$} & \grayrow{$a$} \\
     \end{tabular*}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.44\linewidth}
@@ -334,8 +334,8 @@ remove rows, and a row at the current input always remains.
       $\mathrm{in}$ (cont.) & $\mathrm{out}$ (cont.) \\ \midrule
       \grayrow{$aaa$} & \grayrow{$a$} \\
       \grayrow{$aab$} & \grayrow{$a$} \\
-      \grayrow{$a\cdot a$} & \grayrow{$a$} \\
-      \grayrow{$a\cdot b$} & \grayrow{$\bot$} \\
+      \grayrow{$a\novote a$} & \grayrow{$a$} \\
+      \grayrow{$a\novote b$} & \grayrow{$\bot$} \\
       \bottomrule
     \end{tabular*}
     {\footnotesize upper fiber $\{\bot\}$; determined}
@@ -350,7 +350,7 @@ remove rows, and a row at the current input always remains.
 Figure~\ref{fig:nonmonotone-frame} considers a variant of our example that
 changes only the output order $\OutputOrd$: it defines a new spec in which distinct
 outputs are incomparable.
-Under this order (called the \emph{equality order}), no output \outrel both $\bot$ and a future winner, so $\bot$ is not legal at $ab\cdot$; emitting it applies
+Under this order (called the \emph{equality order}), no output \outrel both $\bot$ and a future winner, so $\bot$ is not legal at $ab\novote$; emitting it applies
 $x_\bot$, which removes $(aba,a)$ and $(abb,b)$.  That change in the output
 order is Functional CALM in miniature: the spec is monotone under the original
 order, where later outputs \outrelbase every earlier one; under the equality order
@@ -360,7 +360,7 @@ Panel~(d) of Figure~\ref{fig:election-frames}, by contrast, reflects a
 \commitment that the spec does not require.  A \emph{system} that implements a
 spec may make one through a \emph{\commitment event}.  We return to the original output order,
 but here the system acts as
-a registrar that, when it emits $\bot$ at $ab\cdot$, also closes the polls,
+a registrar that, when it emits $\bot$ at $ab\novote$, also closes the polls,
 removing the still-possible rows $(aba,a)$ and $(abb,b)$ and keeping the current input
 unchanged.  The output was already legal; every output still possible
 \outrelpast $\bot$.  After the event, the upper fiber is determined at
@@ -401,9 +401,9 @@ written, we assume that any permitted behavior may occur.  A run is
 
 Different runs may retain different rows.  Intuitively, two runs can still
 reach a common state only if some later output extends what each has emitted.
-Consider the rows $(ab\cdot,\bot)$ and $(aba,a)$ under the equality order.
+Consider the rows $(ab\novote,\bot)$ and $(aba,a)$ under the equality order.
 Their inputs have the \emph{common \indesc} $aba$, an input that \inrel both.
-Suppose one run emits $\bot$ at $ab\cdot$, and another receives $aba$ and
+Suppose one run emits $\bot$ at $ab\novote$, and another receives $aba$ and
 emits $a$.  No output at $aba$ \outrel both $\bot$ and $a$ under the equality order, so the rows have
 no \emph{common \outnoun} there, and the two runs can never reach a common
 state.
@@ -414,8 +414,8 @@ This motivates our first use of confluence, for rows.  Rows with a common
 inputs, and \emph{row-inconsistent} otherwise.  When the context is clearly
 about rows, we say simply \emph{consistent} or \emph{inconsistent}.
 
-Our two rows $(ab\cdot,\bot)$ and $(aba,a)$ are therefore inconsistent under the
-equality order, so a run that emits $\bot$ at $ab\cdot$ must apply the canonical \commitment $x_\bot$.
+Our two rows $(ab\novote,\bot)$ and $(aba,a)$ are therefore inconsistent under the
+equality order, so a run that emits $\bot$ at $ab\novote$ must apply the canonical \commitment $x_\bot$.
 
 Runs follow the same pattern: they are \emph{confluent at} $j$ when they can
 reach a common state with current input $j$, and consistent when they are
@@ -485,9 +485,9 @@ extends the one before.  Full proof in Appendix~\ref{app:proofs-sec2}.
 \end{proof}
 
 For example, in the equality-order variant of
-Figure~\ref{fig:nonmonotone-frame}, a run that emits $\bot$ at $ab\cdot$ keeps
-$P[\mathrm{in}\InputGe ab\cdot,\ \mathrm{out}\OutputGe\bot]$: the single row
-$(ab\cdot,\bot)$, as the figure shows.
+Figure~\ref{fig:nonmonotone-frame}, a run that emits $\bot$ at $ab\novote$ keeps
+$P[\mathrm{in}\InputGe ab\novote,\ \mathrm{out}\OutputGe\bot]$: the single row
+$(ab\novote,\bot)$, as the figure shows.
 
 A set of runs can be continued to a common state exactly when their
 current remainder tables share a row at the target input:
@@ -541,7 +541,7 @@ Appendix~\ref{app:proofs-sec2}.
 \end{proof}
 
 
-In the election under the equality order, emitting $\bot$ at $ab\cdot$ applies
+In the election under the equality order, emitting $\bot$ at $ab\novote$ applies
 a \commitment, since $\bot$ is not legal there, and the two runs of
 Section~\ref{sec:election-story} share no row at $aba$.
 
@@ -622,7 +622,7 @@ and~\ref{sec:crdt-instance}).
 A fixed problem might seem to call for a spec with a single input: the
 complete one, with no extensions.  Such a spec is trivially monotone and needs
 no \commitment.  What it leaves out are the incomplete inputs at which a system
-may answer along the way, such as $ab\cdot$ in the election, whose universe of
+may answer along the way, such as $ab\novote$ in the election, whose universe of
 inputs is itself small and finite.  Declaring an input complete, as closing
 the polls does, removes the rows at inputs that have yet to arrive, and with
 them outputs that no remaining row subsumes.  That removal is a \commitment

@@ -499,12 +499,12 @@ theorem elec_monotone : elec.MonotoneF := by
 
 theorem elec_consistent : elec.Consistent := (functional_calm elec_functional).2 elec_monotone
 
-def bad : Ballots := ⟨some .a, none, none⟩          -- a··
-def bab : Ballots := ⟨some .a, some .b, none⟩       -- ab·
+def bad : Ballots := ⟨some .a, none, none⟩          -- a__
+def bab : Ballots := ⟨some .a, some .b, none⟩       -- ab_
 def baba : Ballots := ⟨some .a, some .b, some .a⟩   -- aba
-def baa : Ballots := ⟨some .a, some .a, none⟩       -- aa·
+def baa : Ballots := ⟨some .a, some .a, none⟩       -- aa_
 
-/-- `ab· ≼ aba`, `f(ab·) = ⊥`, `f(aba) = a`. -/
+/-- `ab_ ≼ aba`, `f(ab_) = ⊥`, `f(aba) = a`. -/
 theorem bab_le_baba : bab ≼ baba := by decide
 theorem winner_bab : winner bab = .bot := by decide
 theorem winner_baba : winner baba = .win .a := by decide
@@ -520,8 +520,8 @@ theorem elecEq_not_monotone : ¬ elecEq.MonotoneF := by
 theorem elecEq_not_consistent : ¬ elecEq.Consistent := fun h =>
   elecEq_not_monotone ((functional_calm elecEq_functional).1 h)
 
-/-- Panels (a)–(c): `⊥` is exposable at `σ_P(a··)` and `σ_P(ab·)`, and `a` at
-`σ_P(aa·)` (monotone order). -/
+/-- Panels (a)–(c): `⊥` is exposable at `σ_P(a__)` and `σ_P(ab_)`, and `a` at
+`σ_P(aa_)` (monotone order). -/
 theorem elec_panels_exposable :
     Exposable (canon elec bad) .bot ∧ Exposable (canon elec bab) .bot ∧
       Exposable (canon elec baa) (.win .a) := by
@@ -530,7 +530,7 @@ theorem elec_panels_exposable :
           hb _ ⟨_, [], ExecCF.nil _⟩ _ ⟨(by decide : Res.bot = winner bab), PO.refl _⟩,
           hb _ ⟨_, [], ExecCF.nil _⟩ _ ⟨(by decide : Res.win .a = winner baa), PO.refl _⟩⟩
 
-/-- Panel (b) is undetermined (`⊥` at `ab·` and `a` at `aba` remain). -/
+/-- Panel (b) is undetermined (`⊥` at `ab_` and `a` at `aba` remain). -/
 theorem elec_panel_b_undetermined : ¬ Determined (canon elec bab) := by
   rintro ⟨o, h⟩
   have h1 := h bab (winner bab) ⟨rfl, PO.refl _⟩
@@ -538,7 +538,7 @@ theorem elec_panel_b_undetermined : ¬ Determined (canon elec bab) := by
   rw [winner_bab] at h1; rw [winner_baba, ← h1] at h2
   cases h2
 
-/-- Panel (c) is determined: every row at an input extension of `aa·` has output `a`. -/
+/-- Panel (c) is determined: every row at an input extension of `aa_` has output `a`. -/
 theorem elec_panel_c_determined : Determined (canon elec baa) := by
   refine ⟨.win .a, fun k u hk => ?_⟩
   obtain ⟨hS, hle⟩ := hk
@@ -552,14 +552,14 @@ theorem elec_panel_c_determined : Determined (canon elec baa) := by
   rcases c3 with _ | _ | _ <;> decide
 
 /-- Equality-order variant (Fig. `fig:nonmonotone-frame`): `output(⊥)` at
-`σ_P(ab·)` excludes `aba` ... -/
+`σ_P(ab_)` excludes `aba` ... -/
 theorem elecEq_bot_excludes : Excluded (canon elecEq bab) ⟨.bot⟩ baba ⟨winner baba⟩ :=
   nonmono_excludes elecEq_functional bab_le_baba
     (show (⟨Res.bot⟩ : ResE) = ⟨winner bab⟩ by rw [winner_bab]) rfl
     (by rw [winner_baba]; intro h; cases h)
 
-/-- ... and leaves the single row `(ab·, ⊥)`
-(`P[in ⪰ ab·, out ⪰ ⊥]`, the example after Lemma `lem:run-residual`). -/
+/-- ... and leaves the single row `(ab_, ⊥)`
+(`P[in ⪰ ab_, out ⪰ ⊥]`, the example after Lemma `lem:run-residual`). -/
 theorem elecEq_bot_single_row (k : Ballots) (o : ResE) :
     outputTable (canon elecEq bab) ⟨.bot⟩ k o ↔ (k = bab ∧ o = ⟨.bot⟩) := by
   constructor
@@ -578,7 +578,7 @@ theorem elecEq_bot_single_row (k : Ballots) (o : ResE) :
   · rintro ⟨rfl, rfl⟩
     exact ⟨⟨by show (⟨Res.bot⟩ : ResE) = ⟨winner bab⟩; rw [winner_bab], PO.refl _⟩, rfl⟩
 
-/-- "A run that emits `⊥` at `ab·` and one that receives `aba` cannot be
+/-- "A run that emits `⊥` at `ab_` and one that receives `aba` cannot be
 reconciled at `aba`" (equality order). -/
 theorem elecEq_not_confluent :
     ¬ ConfluentAt [outputState (canon elecEq bab) ⟨.bot⟩ ((elecEq_bot_single_row bab _).2 ⟨rfl, rfl⟩).1,

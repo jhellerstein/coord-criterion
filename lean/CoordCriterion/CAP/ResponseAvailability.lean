@@ -1363,7 +1363,7 @@ def bAB : Ballots := ⟨some .a, some .b, none⟩
 def bABA : Ballots := ⟨some .a, some .b, some .a⟩
 
 /-- Input acceptance excludes the election under the equality order: at
-`ab·` the only answer is `⊥`, which has no output extension at `aba`; so no system
+`ab_` the only answer is `⊥`, which has no output extension at `aba`; so no system
 has Response Availability for any obligation contained in `S`. -/
 theorem election_eq_no_ra {D : Type} (Sys : System electionEq D)
     (Q : (n : Nat) → Fin n → Table Ballots Win) (hQ : ∀ n p i o, Q n p i o → electionEq.P i o) :

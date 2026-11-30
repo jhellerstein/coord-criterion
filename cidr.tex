@@ -309,7 +309,7 @@ We make contributions in four categories:
 \noindent
 \emph{1. A unified model.} A system's observable behavior is captured via
         \spectype[s], whose runs are sequences of input and output events;
-        systems may add additional \commitment events of their own. Consistency is defined as
+        systems may add a third kind, \commitment events. Consistency is defined as
         confluence of a spec's runs as input grows, unifying general consistency models,
         application-specific requirements, and their distributed executions.
 
@@ -429,11 +429,9 @@ covers the Datalog-centric CALM literature and CRDTs.
     \multicolumn{2}{@{}l}{\footnotesize upper fiber $\{\bot\}$; determined}\\
     \multicolumn{2}{@{}l}{\footnotesize $\bot$ is the result}
   \end{tabular}
-  \caption{The election spec and states it reaches, limited to rows
-  \inrelpart input $a\novote\novote$.  Bold text: current input; shaded: current
+  \caption{The election spec and states it reaches, limited to inputs \inrelpart $a\novote\novote$.  Bold text: current input; shaded: current
   input and its upper fiber.  Gray text: lost after an input event; struck
-  through if removed by a \commitment.  Panels (b)
-  and (c) follow alternate input events.  In (d) the registrar closes the polls, a \commitment that emitting
+  through if removed by a \commitment.  Panels (b) and (c) follow different input events.  In (d) the registrar closes the polls, a \commitment that emitting
   $\bot$ does not require, and emits $\bot$.}
   \label{fig:election-frames}
 \end{figure*}
@@ -442,7 +440,7 @@ Consider the election illustrated in
 Figure~\ref{fig:election-frames}.  Three voters each cast at most one immutable
 ballot for $a$ or $b$.  The output is whichever candidate has a majority, or
 $\bot$ while there is none.  An input is a vector of the ballots received so
-far, one entry per voter, with a dot for a ballot not yet received.  We write
+far, one entry per voter, with a blank for a ballot not yet received.  We write
 it as a string: $ab\novote$ means $v_1$ voted $a$, $v_2$ voted $b$, and $v_3$'s
 ballot has not arrived.  Each row of the figure's tables pairs the ballots
 received so far with the permitted result.  For brevity, the figure shows only
@@ -466,7 +464,7 @@ function $f:I\to O$.
 
 Our examples use partial orders, but our results need less.
 When we say \emph{order}, we mean a \emph{preorder}: a reflexive, transitive
-relation. Antisymmetry is not required; two distinct values may each be below the other,
+relation. Antisymmetry is not required: two distinct values may each be below the other,
 making them equivalent.
 
 The two orders require thoughtful design.

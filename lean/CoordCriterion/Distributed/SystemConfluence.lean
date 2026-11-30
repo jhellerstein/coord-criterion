@@ -29,7 +29,7 @@ other row.  Since orders are preorders, this uses that run states are
   as the two-run case.
 * `registrar_delta`     — the registrar's `Δ` is the rows with a late ballot.
 * `registrar_silent`    — the registrar with a strategy that never announces a
-  winner after `ab·`: no commitment event, so `Δ` is empty, the row `(aba, a)`
+  winner after `ab_`: no commitment event, so `Δ` is empty, the row `(aba, a)`
   stays in its table, and the Survivor test passes with a canonical run that
   accepts `aba` and emits `a`.
 -/
@@ -621,7 +621,7 @@ theorem removed_mem {B : CommitmentBasis sp} {σ : State sp} {es : List (SEvent 
   | here => exact ⟨_, List.mem_cons_self ..⟩
   | later _ _ ih => obtain ⟨γ, hγ⟩ := ih; exact ⟨γ, List.mem_cons_of_mem _ hγ⟩
 
-/-- The registrar (Fig. `fig:election-frames`(d)): from `σ_P(ab·)` it closes
+/-- The registrar (Fig. `fig:election-frames`(d)): from `σ_P(ab_)` it closes
 the polls and emits `⊥`.  Its canonical run emits `⊥`.  The rows of the
 canonical table that the commitment event removed are exactly `(aba, a)` and
 `(abb, b)`, and its own table has no row at `aba`. -/
@@ -649,12 +649,12 @@ theorem registrar_delta (B : CommitmentBasis CALM.elec) (hB : B Figures.closePol
   · have := ((Figures.Elec.panelD_rows _ _).1 h).1
     exact absurd this (by decide)
 
-/-- The registrar with a silent strategy: from `σ_P(ab·)` it emits `⊥` and
+/-- The registrar with a silent strategy: from `σ_P(ab_)` it emits `⊥` and
 applies no commitment, so `Δ` is empty and its table keeps the row
 `(aba, a)`.  A canonical run from the same state accepts `aba` and emits `a`,
 and the two states pass the Survivor test at `aba`: a common state is
 reachable by continuations that may apply any commitments.  That the
-registrar's strategy never announces a winner after `ab·` is the example's
+registrar's strategy never announces a winner after `ab_` is the example's
 description of the strategy, not a property of the run. -/
 theorem registrar_silent :
     ∃ ρ τ : State CALM.elec,

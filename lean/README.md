@@ -199,7 +199,7 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«sec:functional-events/determination-examples»` | theorem | "*Determination* is the process of reaching a determined state. |
 | `«sec:functional-events/stays-determined»` | theorem | "An event from a determined state always leads to another determined state with that output: |
 | `«fig:nonmonotone-frame»` | theorem | Fig. |
-| `«sec:election-story/equality-order-commitment»` | theorem | "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab·`; emitting it applies `x_⊥`, whi… |
+| `«sec:election-story/equality-order-commitment»` | theorem | "Under this order (called the *equality order*), no output extends both `⊥` and a future winner, so `⊥` is not legal at `ab_`; emitting it applies `x_⊥`, whi… |
 | `«fig:election-frames/d»` | theorem | Fig. |
 | `«fig:election-frames/d-gray»` | theorem | Fig. |
 | `«fig:election-frames/bot-alone»` | theorem | Fig. |
@@ -209,8 +209,8 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«def:transition-system»` | abbrev | **Def. |
 | `«def:run»` | abbrev | **Def. |
 | `«def:run/reachable-without-commitment»` | abbrev | "A run is *commitment-free* when none of its output events applies a commitment. |
-| `«sec:election-story/obstruction»` | theorem | "Consider the rows `(ab·,⊥)` and `(aba,a)` under the equality order. |
-| `«sec:election-story/not-reconciled»` | theorem | "Suppose one run emits `⊥` at `ab·`, and another receives `aba` and emits `a`. |
+| `«sec:election-story/obstruction»` | theorem | "Consider the rows `(ab_,⊥)` and `(aba,a)` under the equality order. |
+| `«sec:election-story/not-reconciled»` | theorem | "Suppose one run emits `⊥` at `ab_`, and another receives `aba` and emits `a`. |
 | `«def:confluence»` | abbrev | "Runs follow the same pattern: |
 | `«def:consistency»` | abbrev | **Def. |
 | `«sec:election-story/two-confluences»` | theorem | After Def. |
