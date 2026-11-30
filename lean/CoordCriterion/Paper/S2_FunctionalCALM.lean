@@ -350,8 +350,7 @@ theorem «eq:commitment-unsubsumed» {I O : Type} [PO I] [PO O] {sp : Spec I O}
   c.unsubsumed σ τ h
 
 /-- After Def. `def:commitment`: "In a functional spec each input has one row,
-so the last condition always holds: a commitment rules out the inputs of the
-rows it removes."  Lean: in a functional specification, if a commitment
+so the last condition always holds."  Lean: in a functional specification, if a commitment
 removes the row `(k,u)`, no row at `k` remains. -/
 theorem «def:commitment/functional» {I O : Type} [PO I] [PO O] {sp : Spec I O}
     (hf : sp.Functional) (c : Commitment sp) {σ τ : State sp} (h : c.app σ = some τ)
@@ -505,9 +504,10 @@ theorem «fig:election-frames/bot-alone» :
       outputTable (canon elec bab) .bot = (canon elec bab).R :=
   Figures.Elec.bot_alone_at_b
 
-/-- Fig. `fig:nonmonotone-frame` caption: "The registrar's commitment in
-Figure `fig:election-frames`(d) is required here."  Panel (d)'s table is the
-table left by `output(⊥)` at `σ_P(ab_)` under the equality order. -/
+/-- After Fig. `fig:nonmonotone-frame`: "emitting it applies `x_⊥`, which
+removes `(aba,a)` and `(abb,b)`."  These are the rows the registrar removes in
+panel (d): panel (d)'s table is the table left by `output(⊥)` at `σ_P(ab_)`
+under the equality order. -/
 theorem «fig:nonmonotone-frame/matches-d» (k : Ballots) (r : Res) :
     Figures.Elec.panelD.R k r ↔ outputTable (canon elecEq bab) ⟨.bot⟩ k ⟨r⟩ :=
   Figures.Elec.panelD_matches_e k r

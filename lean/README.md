@@ -203,7 +203,7 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«fig:election-frames/d»` | theorem | Fig. |
 | `«fig:election-frames/d-gray»` | theorem | Fig. |
 | `«fig:election-frames/bot-alone»` | theorem | Fig. |
-| `«fig:nonmonotone-frame/matches-d»` | theorem | Fig. |
+| `«fig:nonmonotone-frame/matches-d»` | theorem | After Fig. |
 | `«sec:functional-events/extra-commitments»` | theorem | "Panel (d) of Figure `fig:election-frames`, by contrast, reflects a commitment that the spec does not require. |
 | `«def:specification-event»` | abbrev | **Def. |
 | `«def:transition-system»` | abbrev | **Def. |
