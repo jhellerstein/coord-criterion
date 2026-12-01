@@ -20,8 +20,8 @@ where a non-monotone operator, such as aggregation, needs all of its input to
 produce an output~\cite{wilschut1991dataflow,graefe1990volcano}. MapReduce
 instead tightly coupled barrier coordination into every communication phase,
 so even monotone parallel operators like join had to wait for coordination.
-Parallel complexity models that count rounds, including Valiant's BSP model,
-similarly conflate communication and
+This is not merely a software engineering decision: parallel complexity models
+that count rounds, including Valiant's BSP model, also conflate communication and
 coordination~\cite{valiant1990bsp,karloff2010mrc}. It was clear to the database
 community that this was not intrinsically
 required~\cite{dewitt2008mapreduce,condie2010online}.
@@ -35,8 +35,9 @@ specification~\cite{codd1970relational} and extended it to a broader domain,
 demonstrating that full distributed systems could be implemented in declarative
 languages, with practical
 payoffs~\cite{loo2005overlays,loo2009declarative,chu2007declarative,alvaro2010boom,alvaro2011bloom}.
-This validation, combined with query processing intuition, suggested the answer
-to the CALM question: coordination of any kind is required if and only if the
+The generality of declarative networking applications, combined with query
+processing intuition, suggested the answer to the CALM question: coordination
+in any system is required if and only if the
 system's declarative specification is non-monotone. Ameloot et al.\ proved it
 for relational languages~\cite{ameloot2013relational}.
 

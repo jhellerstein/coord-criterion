@@ -3,7 +3,8 @@
 
 Concurrent systems rely on coordination mechanisms ranging from
 atomic instructions and locks to barriers and consensus protocols.  These mechanisms
-often become the dominant cost in these systems.  Yet too little coordination
+become the dominant cost in many systems, and they are tricky to get right.
+Too little coordination
 produces heisenbugs: rare, timing-dependent anomalies that are hard to
 reproduce.  Too much adds overhead and latency, and in distributed settings
 sacrifices availability.  So when is coordination avoidable, and when is it
@@ -13,13 +14,13 @@ question for one class of programs, consistency models, or design patterns, in
 formalisms that cannot be compared or combined.  This leaves developers
 guessing.
 
-CALM's answer is a crisp, bidirectional criterion: a problem has a consistent,
+CALM's answer was a crisp, bidirectional criterion: a problem has a consistent,
 coordination-free distributed implementation exactly when it is
-monotonic~\cite{hellerstein2020keeping,hellerstein2010declarative}.  Its proof
-covers a restricted setting: Datalog programs evaluated by relational transducer
-networks~\cite{ameloot2013relational}.  CAP's answer is that a networked
+monotonic~\cite{hellerstein2020keeping,hellerstein2010declarative}.  But its
+proof covered a restricted setting: Datalog programs evaluated by relational transducer
+networks~\cite{ameloot2013relational}.  CAP's answer was that a networked
 shared-data system cannot be both consistent and available during a
-partition~\cite{brewer2000towards,brewer2012cap}.  Its proof covers another
+partition~\cite{brewer2000towards,brewer2012cap}.  But its proof covered another
 restricted setting: linearizable registers~\cite{gilbert2002cap}.  Both are
 invoked broadly: CALM as a rule that monotone programs need no coordination, CAP
 as a general constraint on distributed systems.  The folklore outgrew the
@@ -71,8 +72,8 @@ input arrives, the world has moved on, and rows that cannot be reached by
 extending that input are lost.  When the system decides among possibilities, it
 makes a controlled decision to remove rows.  The decision is incidental if each
 removed output has a remaining output that \outrel it, and fateful if
-not.  Choosing between two candidates in a leader election is fateful: no remaining possibility subsumes the loser having won.  So is closing the polls early,
-ruling out every row with a late ballot.  We call a fateful decision a
+not.  Choosing between two candidates in a leader election is fateful: no remaining row subsumes the possibility of the loser having won.  Closing
+the polls early is also fateful, ruling out every row with a late ballot.  We call a fateful decision a
 \emph{\commitment}: an irrevocable decision, enforceable by coordination
 mechanisms such as locks and consensus.
 
