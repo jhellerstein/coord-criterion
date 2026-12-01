@@ -757,7 +757,7 @@ $o_1,\ldots,o_m$, its remainder table is \(P[\mathrm{in}\InputGe i,\ \mathrm{out
 output \outrel each $o_r$.
 \end{lemma}
 
-Since events never add rows, confluence can then be checked statically, as a
+Since events never add rows, confluence can be checked statically, as a
 property of remainder tables:
 
 \begin{proposition}[Survivor test]
@@ -769,8 +769,9 @@ brings every run to the same state,
 $\bigl(j,\ P[\mathrm{in}\InputGe j,\ \mathrm{out}\OutputGe u]\bigr)$.
 \end{proposition}
 
-With the survivor test, consistency comes down to legality: an output that
-needs a \commitment removes a row that another run can still reach.
+With the survivor test, consistency comes down to legality. An output that is
+not legal needs a \commitment, which removes a row $(k,y)$ that another run may
+keep; the two runs then share no row at $k$ and cannot be reconciled.
 
 \begin{lemma}[Confluence and legality]
 \label{lem:confluence-legality}
@@ -779,7 +780,7 @@ run applies a \commitment.
 \end{lemma}
 \proofinfull
 
-The last step brings in monotonicity.  By Lemma~\ref{lem:run-residual}, in a
+The next, final step brings in monotonicity.  By Lemma~\ref{lem:run-residual}, in a
 monotone spec a run's outputs never narrow its state:
 
 \begin{corollary}[State is fixed by input]
@@ -1088,10 +1089,10 @@ on the table without assessing runs, and pairs of rows suffice.
 \section{Distributed Execution}
 \label{sec:distributed-execution}
 
-This section models distributed execution, with many independent
-\emph{participants}: units of computation with private state that communicate
-via explicit messages, abstracting processes, nodes, replicas, actors, and
-clients.  We give Functional CALM and Complete CALM a distributed reading,
+This section models distributed execution across
+\emph{participants}: computational units with private state communicating
+via explicit messages, akin to processes, nodes, replicas, or actors.
+We give Functional CALM and Complete CALM a distributed reading,
 including a convergence guarantee for functional specs, then define systems and
 relate their runs to canonical runs; Complete CAP follows.
 
@@ -1167,6 +1168,8 @@ reaches the same state $(j,R)$.
     \node[anchor=west] at (6.6,5.5) {$\sigma_1$};
     \node[anchor=west] at (6.6,3.9) {$\sigma_1$};
 
+    \draw[gray!50, line width=.4pt] (-1,2.75) -- (9.2,2.75);
+
     % Forwarded delivery.
     \begin{scope}[yshift=.52cm]
     \node[anchor=west,font=\small] at (-1,1.35) {(b)};
@@ -1206,7 +1209,7 @@ reaches the same state $(j,R)$.
 \end{figure}
 
 In Figure~\ref{fig:participant-runs}, the input $ab\novote$ reaches $q$
-directly or through a message from $p$.  The histories differ, but at either
+directly (a) or through a message from $p$ (b).  The histories differ, but at either
 cut each participant run is $\mathsf{input}(ab\novote)$, so both endpoints are
 $(\sigma_1,\sigma_1)$.
 
@@ -1318,10 +1321,10 @@ Hence the \commitments a spec's outputs require do not depend on their timing or
 representation in a system's \commitment basis.
 
 The registrar shows that the lemma has no converse.  After closing the polls
-at $ab\novote$, it cannot accept the late ballot $aba$, while under the
-original output order a canonical run can emit $\bot$, accept $aba$, and emit
+at $ab\novote$ (Figure~\ref{fig:election-frames}(d)), it cannot accept the late ballot $aba$. But a canonical run
+can emit $\bot$, accept $aba$, and emit
 $a$.  In general, systems may constrain their runs arbitrarily, so their
-remainder tables may lack rows that their canonical runs keep, and a spec's
+remainder tables may lack rows that their canonical runs keep. Hence a spec's
 runs can be consistent while a system's runs are not.
 
 The CALM and CAP criteria are
@@ -1641,10 +1644,10 @@ Let $\Spec_1$ guard $\Spec_2$.
 
 When the KVS answers each command in turn, as in state-machine replication,
 $\sqsubseteq$ is the log's prefix order, and the consensus log is a tight guard.
-When the KVS reports only its state and $A$ and $B$ commute, $[A,B]$ and
+When the KVS reports only its state, and $A$ and $B$ commute, then $[A,B]$ and
 $[B,A]$ cover each other.  The prefix order keeps them apart, so it makes the
-log a sufficient guard but not a necessary one.  Ordering the log by $\sqsubseteq$ instead treats them as
-equivalent and, since the KVS is functional, makes the log a tight guard by
+log a sufficient guard, but not necessary.  Ordering the log by $\sqsubseteq$
+treats them as equivalent and, since the KVS is functional, makes the log a tight guard by
 Guard Tightening; a log that orders only non-commuting commands does just that
 (Generalized Paxos~\cite{lamport2005generalized},
 EPaxos~\cite{moraru2013epaxos}).  Without greatest elements, no order on $M$
@@ -1739,7 +1742,7 @@ the query. An
 answer that exposes an element as present blocks its removal before it arrives.  The two-phase set does not enforce the block: it
 accepts the removal, and the answer is contradicted.
 
-So join laws are neither enough nor needed.  They do not make a query safe to
+Semilattice join laws are neither sufficient nor necessary for consistency in our sense.  They do not make a query safe to
 observe, and consistency does not require them: Complete CALM asks only that
 answers have some common extension, not a least one
 (\S\ref{sec:lifted-monotonicity}).
@@ -1865,11 +1868,11 @@ automaton is confluent exactly when its \commitments never remove every row
 its canonical runs could still agree on.  The full paper gives both the projection and the system
 model~\cite{hellerstein2026completecalmfull}.
 
-A projected spec ranges over infinitely many executions, but that is the
-setting in which formal methods now find practical use.  Model checkers
+A projected spec ranges over infinitely many executions, but that
+is the setting where formal methods now find practical use.  Model checkers
 explore bounded inputs to find bugs~\cite{newcombe2015aws}; here they find
-violations of consistency or of Lifted Monotonicity, which can be addressed one
-at a time.  Mechanized verification, increasingly practical for distributed
+violations of consistency or Lifted Monotonicity.
+Mechanized verification, increasingly practical for distributed
 systems~\cite{hawblitzel2015ironfleet}, can establish Lifted Monotonicity: a
 designer writes a spec and proves that it matches the automaton, through a
 standard refinement proof~\cite{abadi1991refinement} and a proof that the
@@ -1907,7 +1910,7 @@ Parallel complexity models that count rounds, including Valiant's BSP model,
 similarly conflate communication and
 coordination~\cite{valiant1990bsp,karloff2010mrc}.
 
-\enlargethispage{\baselineskip}
+% \enlargethispage{\baselineskip}
 Rather than repairing a specific model, the CALM Conjecture asked the underlying
 question: when is coordination inherent, and why? The question was
 first addressed in the context of declarative
@@ -1963,7 +1966,7 @@ formally specifying programs at an even higher level.
 % ======================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-\enlargethispage{\baselineskip}
+% \enlargethispage{\baselineskip}
 The simplicity of \spectype[s] provides a unified foundation for the
 coordination literature. It also clarifies the intrinsic purpose of
 coordination: removing possibilities via \commitments. This simplicity
