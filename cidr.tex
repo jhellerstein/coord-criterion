@@ -1862,13 +1862,19 @@ an output $o$ for a given input $i$ in one execution, even though $(i,o)$ is
 within spec from another execution.  Modeling the automaton as a system, with
 its choices as \commitment events, captures the executions precisely: the
 automaton is confluent exactly when its \commitments never remove every row
-its canonical runs could still agree on.  The full paper gives both
-constructions~\cite{hellerstein2026completecalmfull}.
-Model checkers can refute
-consistency on bounded inputs~\cite{newcombe2015aws}, and mechanized
-proofs~\cite{hawblitzel2015ironfleet} can show, by the standard obligations of
-refinement~\cite{abadi1991refinement}, that a declared spec stands in for the
-projected one; \extended{} gives the details.
+its canonical runs could still agree on.  The full paper gives both the projection and the system
+model~\cite{hellerstein2026completecalmfull}.
+A projected spec ranges over infinitely many executions, but that is the
+setting in which formal methods now find practical use.  Model checkers
+explore bounded inputs to find bugs~\cite{newcombe2015aws}; here they find
+violations of consistency or of Lifted Monotonicity, which can be addressed one
+at a time.  Mechanized verification, increasingly practical for distributed
+systems~\cite{hawblitzel2015ironfleet}, can establish Lifted Monotonicity: a
+designer writes a spec and proves that it matches the automaton, through a
+standard refinement proof~\cite{abadi1991refinement} and a proof that the
+automaton can produce every reply the spec allows.  The written spec then
+satisfies Lifted Monotonicity exactly when the projected one does
+(\extended).
 
   Our conditions are semantic.  Confluence guarantees that
 a common state exists, not that a deployed system reaches it; protocols,
