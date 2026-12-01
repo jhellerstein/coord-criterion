@@ -1422,8 +1422,8 @@ escapes CAP for $E$ if and only if it satisfies Lifted Monotonicity for $E$.
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-First assume the spec escapes CAP for $E$.  Take rows $(i_r,o_r)$ of $E$ and
-an input $j$ that \inrel every $i_r$.  Put each participant $r$ alone on a side
+First assume the spec escapes CAP for $E$.  Take finitely many rows
+$(i_1,o_1),\ldots,(i_k,o_k)$ of $E$ and an input $j$ that \inrel every $i_r$.  Put each participant $r$ alone on a side
 with input $i_r$, so Availability lets it emit $o_r$.  Partition Consistency
 then lets all participants reach one state at $j$, so some row $(j,u)$ survives
 in every participant's state (Proposition~\ref{prop:confluence}).  By
@@ -1433,8 +1433,9 @@ confluent at $j$, which is Lifted Monotonicity for $E$.
 Now assume Lifted Monotonicity for $E$.  The canonical system never waits, so
 it has Availability for $E$.  Let $j$ be an input that \inrel every
 participant's current input.  The rows emitted on all sides are confluent at
-$j$, through some row $(j,u)$.  Each participant makes no \commitments of its own, so it
-still has $(j,u)$ (Lemma~\ref{lem:run-residual}).  All participants can
+$j$, through some row $(j,u)$.  The canonical system's participants follow canonical runs, so by
+Lemma~\ref{lem:run-residual} each keeps every row whose input \inrel its own
+and whose output \outrel everything it emitted, including $(j,u)$.  All participants can
 therefore continue to one state at $j$, which is Partition Consistency.
 \fullproof
 \end{proof}
