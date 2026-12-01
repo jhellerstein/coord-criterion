@@ -1440,7 +1440,7 @@ therefore continue to one state at $j$, which is Partition Consistency.
 \fullproof
 \end{proof}
 
-For $E=P$, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no \commitment. \Commitments and availability can still coexist when each \commitment is made by a single participant, as the election's voters show.
+For $E=P$, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no \commitment. \Commitments and availability can still coexist when each \commitment is made by a single participant, as we see next.
 
 We return to the election of Section~\ref{sec:election-story}, but shift focus to the spec
 for the voters, which the registrar observes.  Each
@@ -1568,9 +1568,9 @@ pipeline's runs are consistent whenever the system's are.
 \end{theorem}
 \begin{proof}[Proof sketch]
 Each output event of $\Spec_1$ keeps only rows above its output, so the
-outputs of a run of $\Spec_1$ form a chain $m_1\preceq_M m_2\preceq_M\cdots$.
+outputs of a run of $\Spec_1$ form a chain \mbox{$m_1\preceq_M m_2\preceq_M\cdots$}.
 This is a growing input for $\Spec_2|_{\Spec_1}$, which answers each $m_r$
-with a legal output.  Each row $(i,m)$ the run of $\Spec_1$ keeps joins with a
+with a legal output.  Each row $(i,m)$ kept by the run of $\Spec_1$ joins with a
 row $(m,o)$ of $P_2$ to give a row $(i,o)$ of $P_2\circ P_1$, and these rows
 form a run of $P_2\circ P_1$.  If runs of $\Spec_1$ can meet at a row
 $(j,m)$, Lifted Monotonicity of $\Spec_2|_{\Spec_1}$
@@ -1590,7 +1590,7 @@ $P_2\circ P_1$ is not lifted monotone, some output of $\Spec_1$ needs a
 
 This answers the opening puzzle.  The KVS restricted to log outputs needs no
 \commitment, so locks in the KVS would be pure overhead, and the pipeline is
-consistent whenever the log is.  The composition as a whole is not monotone, so some
+consistent as long as the log is.  The composition as a whole is not monotone, so some
 output of the log needs a \commitment; consensus provides it.
 
 \paragraph{Necessary and tight guards.}
@@ -1614,7 +1614,7 @@ $\Spec_1$ is a \emph{tight guard} for $\Spec_2$ when it is both a
 sufficient and a necessary guard; the pipeline has \emph{tight} coordination.
 \end{definition}
 
-Necessity compares the rows the upstream's output events must exclude via
+Necessity compares the rows that the upstream's output events must exclude via
 canonical \commitments with those the composite's must exclude.  Which rows the
 canonical \commitments exclude depends on $\preceq_M$, and the prefix order
 excludes too many for the commuting KVS.  We compare
