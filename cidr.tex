@@ -1855,7 +1855,7 @@ and the merged state violates the invariant.
 \label{sec:scope}
 
 An I/O automaton~\cite{lynch1987io} projects onto a spec that pairs each
-execution's receive sequence with its reply sequence, ordered by prefix.
+execution's receive sequence (inputs) with its reply sequence (outputs), ordered by prefix.
 Every automaton execution is matched by a run of this spec, but not
 necessarily vice versa.  For example, the automaton may choose not to produce
 an output $o$ for a given input $i$ in one execution, even though $(i,o)$ is
@@ -1864,6 +1864,7 @@ its choices as \commitment events, captures the executions precisely: the
 automaton is confluent exactly when its \commitments never remove every row
 its canonical runs could still agree on.  The full paper gives both the projection and the system
 model~\cite{hellerstein2026completecalmfull}.
+
 A projected spec ranges over infinitely many executions, but that is the
 setting in which formal methods now find practical use.  Model checkers
 explore bounded inputs to find bugs~\cite{newcombe2015aws}; here they find
@@ -1891,7 +1892,7 @@ The computing literature is rich with coordination mechanisms. Prior to the CALM
 Conjecture, the justifications for these mechanisms were often situational.
 In the best cases---serializability being a prime example---there is a crisp,
 whole-system invariant, and coordination mechanisms provably enforce system
-correctness.  But mechanisms like locks, atomics and total orders are also used
+correctness.  But mechanisms like locks, barriers and total orders are also used
 liberally for guaranteeing local operational properties of concurrent data
 structures or systems, and have often been used poorly in both software and
 academic literature.
@@ -1906,6 +1907,7 @@ Parallel complexity models that count rounds, including Valiant's BSP model,
 similarly conflate communication and
 coordination~\cite{valiant1990bsp,karloff2010mrc}.
 
+\enlargethispage{\baselineskip} 
 Rather than repairing a specific model, the CALM Conjecture asked the underlying
 question: when is coordination inherent, and why? The question was
 first addressed in the context of declarative
@@ -1961,13 +1963,13 @@ formally specifying programs at an even higher level.
 % ======================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-
+\enlargethispage{\baselineskip} 
 The simplicity of \spectype[s] provides a unified foundation for the
 coordination literature. It also clarifies the intrinsic purpose of
 coordination: removing possibilities via \commitments. This simplicity
 leads to the generality of Complete CALM: a spec's runs are consistent exactly
-when it is lifted monotone, which is textbook monotonicity for
-functional specs. Complete CAP follows as a corollary. \Commitments
+when it is lifted monotone, which, for functional specs, is textbook monotonicity.
+Complete CAP follows as a corollary. \Commitments
 lead to tight coordination: making the right commitments in compositions of non-monotone specs.
 %  A totally ordered log
 % and a KVS are each non-monotone on their own, yet when the log
