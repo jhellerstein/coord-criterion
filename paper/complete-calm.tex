@@ -32,8 +32,7 @@ a table and call its members rows; it need not be finite.  The relation $P$
 \begin{definition}[Nondeterministic \spectype]
 \label{def:nondeterministic}
 An \spectype is \emph{nondeterministic} when some fiber
-contains more than one output.  Specification nondeterminism describes
-which results are permitted, not how a system chooses among them, and does not
+contains more than one output.  Specification nondeterminism describes permitted results, not how a system chooses among them, and does not
 by itself imply a \commitment.
 \end{definition}
 
@@ -133,9 +132,10 @@ Section~\ref{sec:hat-instance} and Appendix~\ref{app:cc-bases} study richer tran
   \label{fig:ambiguity-frames}
 \end{figure*}
 
-The two specs behave differently when an output is emitted.  In the transaction
-spec, $[A,B]$ and $[B,A]$ have no common extension, so emitting either requires a
-\commitment that removes the other.  In the traceroute spec, by contrast, each
+The two specs behave differently when an output is emitted.  The transaction
+schedules $[A,B]$ and $[B,A]$ have no common extension under the equality
+order, so emitting either is fateful, requiring a \commitment that removes the
+other.  In the traceroute spec, by contrast, each
 removed row has a remaining row at its input whose route set contains both the
 removed route set and the emitted observation, so the removal is an
 \emph{output subsumption}: it loses nothing and needs no \commitment.
@@ -181,7 +181,7 @@ of them.  The two transaction orders in panel~(f), by contrast, have no common e
 
 Directedness is more permissive than a join-semilattice.  It asks only that
 each finite set of outputs in a fiber have some common extension within the
-fiber, while a join-semilattice requires a least one.  For example, the fiber
+fiber, while a join-semilattice requires a \emph{least} one.  For example, the fiber
 $\{\{a\},\{b\},\{a,b,c\},\{a,b,d\},\{a,b,c,d\}\}$ under inclusion is directed,
 since $\{a,b,c,d\}$ \outrel every member, but $\{a\}$ and $\{b\}$ have no least common extension: $\{a,b,c\}$ and $\{a,b,d\}$ are both minimal.
 
@@ -231,9 +231,11 @@ refinement lift is not reflexive: $A\LiftedOrd A$ holds only when $A$ is
 directed.
 
 \paragraph{The row-consistency condition.}
-Lifted Monotonicity is stated for one input and its extensions, but runs may
-emit outputs at incomparable inputs, say $o_1$ at $i_1$ and $o_2$ at $i_2$.
-Such runs can be reconciled only at a common extension $j$ of $i_1$ and $i_2$, which calls for a condition on rows at different inputs: they must be confluent at $j$.  The two conditions turn out to be equivalent.
+Lifted Monotonicity compares the outputs at one input with those at its
+extensions.  But runs may emit outputs at incomparable inputs, say $o_1$ at
+$i_1$ and $o_2$ at $i_2$, and such runs can be reconciled only at a common
+extension $j$ of both.  So we ask directly that the rows $(i_1,o_1)$ and
+$(i_2,o_2)$ be confluent at $j$.
 In the traceroute spec, one run may trace from \texttt{s} and emit
 $\{\texttt{s}{\to}\texttt{s1}\}$, while another traces from a second source
 \texttt{t} and emits $\{\texttt{t}{\to}\texttt{s2}\}$.  At $\{\texttt{s},\texttt{t}\}$, which \inrel both inputs, the route set $\{\texttt{s}{\to}\texttt{s1},\ \texttt{t}{\to}\texttt{s2}\}$ \outrel both outputs.
@@ -245,10 +247,13 @@ An \spectype satisfies the \emph{row-consistency condition} when every finite se
 
 For the empty set of rows the condition asks only that $P(j)$ be nonempty, which
 follows from $P$ being total on $I$.  Pairs of rows suffice: if every two rows are consistent, so is every finite
-set.  Two of its rows are confluent at the set's common \indesc $j$, and
+set.  Two rows of a finite set are confluent at the common \indesc $j$, and
 replacing them with one row at $j$ that \outrel both leaves a smaller set,
 until one row remains
 (Appendix~\ref{app:pairs-suffice}).
+
+Although it compares rows at different inputs, the condition is equivalent to
+Lifted Monotonicity:
 
 \begin{proposition}[Row-consistency form of Lifted Monotonicity]
 \label{prop:common-expansion-form}
@@ -257,7 +262,8 @@ if it satisfies the row-consistency condition.
 \end{proposition}
 
 \begin{proof}[Proof sketch]
-First assume Lifted Monotonicity, and take rows $(i_r,o_r)$ with a common extension $j$ of their inputs.  Lifted Monotonicity gives Relational Monotonicity, which carries each $o_r$ to some extension in the fiber at $j$, and that fiber is directed, so those extensions have a common extension there.  Now assume the row-consistency
+First assume Lifted Monotonicity, and take finitely many rows
+$(i_1,o_1),\ldots,(i_k,o_k)$ whose inputs have a common extension $j$.  Lifted Monotonicity gives Relational Monotonicity, which carries each $o_r$ to some extension in the fiber at $j$, and that fiber is directed, so those extensions have a common extension there.  Now assume the row-consistency
 condition, and take $i\InputOrd j$ and a finite $X\subseteq\fiber{i}$.  The
 rows $(i,x)$ for $x\in X$ are then confluent at $j$, which is what Lifted Monotonicity asks for.  Full proof in
 Appendix~\ref{app:proofs-sec3}.
@@ -336,7 +342,7 @@ induction on its length every run is \commitment-free, and consistency
 follows.  Full proof in Appendix~\ref{app:proofs-sec3}.
 \end{proof}
 
-Complete CALM also connects the two scopes of consistency.  The definition of
+Complete CALM also links consistency of runs to consistency of rows.  The definition of
 consistency asks whether runs can be continued to a common state; by the
 theorem and Proposition~\ref{prop:common-expansion-form}, that holds exactly
 when every finite set of the spec's rows is row-consistent.  So consistency can

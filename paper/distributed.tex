@@ -1,10 +1,14 @@
 \section{Distributed Execution}
 \label{sec:distributed-execution}
 
-This section gives Functional CALM and Complete CALM a distributed reading,
+This section models distributed execution, with many independent
+\emph{participants}: units of computation with private state that communicate
+via explicit messages, abstracting processes, nodes, replicas, actors, and
+clients.  We give Functional CALM and Complete CALM a distributed reading,
 including a convergence guarantee for functional specs
-(Corollary~\ref{cor:convergence}).  We then define systems, relate their runs to
-canonical runs, and show when the runs of systems are consistent; Complete CAP follows.
+(Corollary~\ref{cor:convergence}), then define systems, relate their runs to
+canonical runs, and show when the runs of systems are consistent; Complete CAP
+follows.
 
 \input{paper/distributed-histories.tex}
 
@@ -205,13 +209,13 @@ time, the decisions a system may have spread over earlier \commitment events.
 A system can decide earlier than its outputs require, but the \commitments
 those outputs require are the same.
 
-The converse of the lemma is not true because systems can choose to do less
-than canonical runs allow (Appendix~\ref{app:bases}).  Systems may constrain their runs arbitrarily, and
-their remainder tables may lack rows that their canonical runs keep.  So a spec's runs
-can be consistent while a system's runs are not.  The registrar is an example:
-after closing the polls at $ab\novote$, it cannot accept the late ballot $aba$.
-Under the original output order, a canonical run can emit $\bot$, accept
-$aba$, and emit $a$.
+The registrar shows that the lemma has no converse.  After closing the polls
+at $ab\novote$, it cannot accept the late ballot $aba$, while under the
+original output order a canonical run can emit $\bot$, accept $aba$, and emit
+$a$.  In general, systems may constrain their runs arbitrarily
+(Appendix~\ref{app:bases}), so their remainder tables may lack rows that their
+canonical runs keep, and a spec's runs can be consistent while a system's runs
+are not.
 
 The CALM and CAP criteria are about specs and
 their canonical runs.  A system with no \commitment events inherits their
@@ -344,13 +348,13 @@ which specifications are subject to the CAP
 conjecture, and which are not?
 
 To pose the question, we separate the outputs that participants emit from
-the conclusions an observer, such as a client, may draw by combining them.  The spec permits such combinations, but no participant emits them, and
+the conclusions an observer, such as a client, may draw by combining them.  The spec permits an observer's combined conclusions, but no participant emits them, and
 availability does not need them.
 
 \begin{definition}[Explicit possibility relation]
 \label{def:explicit-relation}
 An \emph{explicit possibility relation}, or \emph{explicit relation}, is a set
-$E\subseteq P$ of rows whose outputs participants actually emit.  Write $E(i)$
+$E\subseteq P$ of rows whose outputs participants may actually emit.  Write $E(i)$
 for its outputs at input $i$.
 \end{definition}
 
@@ -391,7 +395,8 @@ $o$.
 \begin{definition}[Availability]
 \label{def:partition-notions}
 The system has \emph{Availability for $E$} when, in every partitioned history
-it produces, each participant $p$ can emit every output in $R(i)\cap E(i)$,
+it produces, each participant $p$ can emit every explicit output its state
+still permits at its current input, that is, every output in $R(i)\cap E(i)$,
 where $(i,R)$ is $p$'s final state.
 \end{definition}
 
@@ -425,13 +430,13 @@ rows of $E$ with a common \indesc $j$ has a common \outnoun in $\fiber{j}$.
 
 \begin{theorem}[Complete CAP]
 \label{thm:complete-cap}
-A spec escapes CAP for $E$ if and only if it satisfies Lifted Monotonicity for
-$E$.
+Let $E\subseteq P$ be an explicit relation for a spec $\Spec$.  Then $\Spec$
+escapes CAP for $E$ if and only if it satisfies Lifted Monotonicity for $E$.
 \end{theorem}
 
 \begin{proof}[Proof sketch]
 First assume the spec escapes CAP for $E$.  Take finitely many rows
-$(i_r,o_r)$ of $E$ and an input $j$ that \inrel every $i_r$.  In a partitioned
+$(i_1,o_1),\ldots,(i_k,o_k)$ of $E$ and an input $j$ that \inrel every $i_r$.  In a partitioned
 history, put each participant $r$ alone on a side with input $i_r$, so
 Availability lets it emit $o_r$.  Partition Consistency makes the final cut
 confluent at $j$, so some row $(j,u)$ survives in every participant's state
@@ -440,14 +445,14 @@ confluent at $j$, so some row $(j,u)$ survives in every participant's state
 Now assume Lifted Monotonicity for $E$.  The canonical system's participants
 never wait: each can emit any output of $E$ that its state allows, so the
 system has Availability for $E$.  Let $j$ be an input that \inrel every
-participant's current input.  The rows emitted on all sides are rows of $E$, so they are confluent at $j$, through some row $(j,u)$.  Each participant makes no
-\commitments of its own and $u$ \outrel every output it emitted, so it still
-has $(j,u)$ (Lemma~\ref{lem:run-residual}).  All participants can therefore
+participant's current input.  The rows emitted on all sides are rows of $E$, so they are confluent at $j$, through some row $(j,u)$.  The canonical system's participants follow canonical runs, so by
+Lemma~\ref{lem:run-residual} each keeps every row whose input \inrel its own
+and whose output \outrel everything it emitted, including $(j,u)$.  All participants can therefore
 continue to one state at $j$, which is Partition Consistency.  Full proof in
 Appendix~\ref{app:proofs-sec4}.
 \end{proof}
 
-For $E=P$, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no \commitment. \Commitments and availability can still coexist when each \commitment is made by a single participant, as the voters in the election of Section~\ref{sec:election-story} show.
+For $E=P$, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no \commitment. \Commitments and availability can still coexist when each \commitment is made by a single participant, as we see next.
 
 Return to the election of Section~\ref{sec:election-story}, now with the spec
 for the voters, which the registrar observes.  Each voter's ballot is a row of $E$, while the sets of ballots the
@@ -455,7 +460,7 @@ registrar may observe across voters are implicit outputs in $P\setminus E$.
 Each voter decides between $a$ and $b$ and emits its ballot.  That decision is
 a \commitment: a voter that votes $a$ rules out every set of ballots in which
 it votes $b$.  But it is a single-voter \commitment involving no
-communication, so the voter can make it and produce output during a partition.
+communication, so the voter can make it and emit its ballot during a partition.
 Each ballot is cast by a different voter, so ballots emitted on different
 sides of a partition never conflict (Appendix~\ref{app:deployment} formalizes this
 placement as a deployment), and every set of ballots an

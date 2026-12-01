@@ -204,7 +204,7 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«fig:election-frames/d-gray»` | theorem | Fig. |
 | `«fig:election-frames/bot-alone»` | theorem | Fig. |
 | `«fig:nonmonotone-frame/matches-d»` | theorem | After Fig. |
-| `«sec:functional-events/extra-commitments»` | theorem | "Panel (d) of Figure `fig:election-frames`, by contrast, reflects a commitment that the spec does not require. |
+| `«sec:functional-events/extra-commitments»` | theorem | "Closing the polls was not required by the spec: |
 | `«def:specification-event»` | abbrev | **Def. |
 | `«def:transition-system»` | abbrev | **Def. |
 | `«def:run»` | abbrev | **Def. |
@@ -384,7 +384,7 @@ File `Paper/S4_5_CompleteCAP.lean`; paper source `paper/distributed.tex`.
 | `«def:escapes-cap»` | abbrev | **Def. |
 | `«sec:complete-cap/canonical-never-waits»` | theorem | From the proof sketch of Theorem `thm:complete-cap`: |
 | `«sec:complete-cap/lm-for-S»` | theorem | Supporting step for `«thm:complete-cap/E-eq-P»`: |
-| `«thm:complete-cap»` | theorem | **Theorem `thm:complete-cap` (Complete CAP).** "A spec escapes CAP for `E` if and only if it satisfies Lifted Monotonicity for `E`." Lean: |
+| `«thm:complete-cap»` | theorem | **Theorem `thm:complete-cap` (Complete CAP).** "Let `E ⊆ P` be an explicit relation for a spec `𝒮`. |
 | `«thm:complete-cap/E-eq-P»` | theorem | "For `E=P`, a spec escapes CAP exactly when Lifted Monotonicity holds" (first half). |
 | `«cor:complete-cap-any-system»` | theorem | **Corollary `cor:complete-cap-any-system`.** "If some system for a spec has Availability for `E` and Partition Consistency, then so does the spec's canonical… |
 | `«sec:complete-cap/necessity-any-system»` | theorem | Full paper: |
@@ -432,7 +432,7 @@ File `Paper/S5_Composition.lean`; paper source `paper/composition.tex`.
 | `«sec:tight-coordination/consensus-log»` | theorem | "When the store answers each command in turn, as in state-machine replication, `⊑` is the prefix order, and the consensus log is a tight guard: |
 | `«sec:tight-coordination/cover-each-other»` | theorem | "When the store reports only its state and `A` and `B` commute, `[A,B]` and `[B,A]` cover each other." Lean: |
 | `«sec:tight-coordination/commuting-log»` | theorem | "When the store reports only its state and `A` and `B` commute, `[A,B]` and `[B,A]` cover each other. |
-| `«sec:tight-coordination/partial-order-log»` | theorem | "Ordering the log by `⊑` treats such values as equivalent, as a log that orders only non-commuting commands does (Generalized Paxos, EPaxos)." Lean, for the… |
+| `«sec:tight-coordination/partial-order-log»` | theorem | "Ordering the log by `⊑` instead treats such values as equivalent and, since the store is functional, makes the log a tight guard by Guard Tightening; a log… |
 | `«sec:tight-coordination/gap»` | theorem | "Without greatest answers, a gap can remain. |
 | `«sec:composite-calm/all-monotone»` | theorem | "Composite CALM asks a stronger question: |
 | `«sec:composite-calm/complete-calm»` | theorem | "The composite is itself an I/O specification. |
@@ -582,7 +582,7 @@ File `Paper/AppA_Notation.lean`; paper source `paper/app-notation.tex`.
 | `«app:notation/delta»` | def | *`Δ(ρ)`* — rows of the final table of `ρ`'s canonical run that a commitment event of `ρ` removed (Sec. |
 | `«app:notation/partitioned-history»` | abbrev | *partitioned history* — participants divided into two or more sides, with no message across sides (Def. |
 | `«app:notation/side»` | abbrev | *side* — one of the two or more classes into which a partitioned history divides the participants (Def. |
-| `«app:notation/explicit-relation»` | abbrev | *explicit possibility relation `E`* — `E ⊆ P`, the rows whose outputs participants actually emit (Def. |
+| `«app:notation/explicit-relation»` | abbrev | *explicit possibility relation `E`* — `E ⊆ P`, the rows whose outputs participants may actually emit (Def. |
 | `«app:notation/same-side-continuation»` | abbrev | *same-side continuation for `p`* — extends a partitioned history with events on `p`'s side alone, with no new input and no message from another side (Def. |
 | `«app:notation/availability»` | abbrev | *Availability for `E`* — each participant can emit every output in `R(i) ∩ E(i)` in a same-side continuation (Def. |
 | `«app:notation/canonical-system»` | abbrev | *canonical system for `E`* — participants follow canonical runs and may emit any output of `E` their state permits (Section `sec:complete-cap`). |

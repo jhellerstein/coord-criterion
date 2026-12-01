@@ -13,18 +13,17 @@ question for one class of programs, consistency models, or design patterns, in
 formalisms that cannot be compared or combined.  This leaves developers
 guessing.
 
-The CALM Theorem gives a crisp, bidirectional criterion: a problem has a
-consistent, coordination-free distributed implementation exactly when it is
-monotonic~\cite{hellerstein2020keeping}.  Its proof covers a restricted
-setting: Datalog programs, as in the original
-conjecture~\cite{hellerstein2010declarative}, evaluated by relational
-transducer networks~\cite{ameloot2013relational}.  The CAP Theorem states that
-a networked shared-data system cannot be both consistent and available during
-a partition~\cite{brewer2000towards,brewer2012cap}.  Its proof covers another
-restricted setting: linearizable registers~\cite{gilbert2002cap}.  Both results
-are invoked in these broad forms: CALM as a rule that monotone programs need no
-coordination, CAP as a general constraint on distributed systems.  The
-statements outgrew the proofs.
+CALM's answer is a crisp, bidirectional criterion: a problem has a consistent,
+coordination-free distributed implementation exactly when it is
+monotonic~\cite{hellerstein2020keeping,hellerstein2010declarative}.  Its proof
+covers a restricted setting: Datalog programs evaluated by relational transducer
+networks~\cite{ameloot2013relational}.  CAP's answer is that a networked
+shared-data system cannot be both consistent and available during a
+partition~\cite{brewer2000towards,brewer2012cap}.  Its proof covers another
+restricted setting: linearizable registers~\cite{gilbert2002cap}.  Both are
+invoked broadly: CALM as a rule that monotone programs need no coordination, CAP
+as a general constraint on distributed systems.  The folklore outgrew the
+proofs.
 
 The apparent connection between CALM and CAP was never established in a common
 formalism, and nearby results only complicate the picture. CRDTs use
@@ -52,7 +51,7 @@ In systems, as in life, our possibilities narrow over time. Sometimes the world
 moves on, and possibilities are lost to us. Sometimes possibilities disappear
 because we are forced to decide among them. A decision is incidental when
 every possibility it removes is subsumed by a remaining alternative. A
-decision is fateful when it rules out a possibility that no remaining alternative subsumes. When must a system make a fateful decision?
+decision is fateful when it commits us: it rules out a possibility that no remaining alternative subsumes. When must a system make a fateful decision?
 
 We ground the problem in a simple model of \emph{\spectype[s]}, or \emph{specs}
 for short, independent of any language, protocol, or placement. The designer of
@@ -73,7 +72,7 @@ extending that input are lost.  When the system decides among possibilities, it
 makes a controlled decision to remove rows.  The decision is incidental if each
 removed output has a remaining output that \outrel it, and fateful if
 not.  Choosing between two candidates in a leader election is fateful: no remaining possibility subsumes the loser having won.  So is closing the polls early,
-ruling out every row with a later ballot.  We call a fateful decision a
+ruling out every row with a late ballot.  We call a fateful decision a
 \emph{\commitment}: an irrevocable decision, enforceable by coordination
 mechanisms such as locks and consensus.
 
@@ -97,7 +96,7 @@ and Monotonicity (Section~\ref{sec:functional-calm}).  Our Consistency definitio
 common state.  Applied to different specs,
 this one definition captures classical consistency models, from eventual
 consistency of replicated data through linearizability, serializability and
-other isolation levels.  It also captures consistency of
+other isolation levels (Section~\ref{sec:instances}).  It also captures consistency of
 application specs.
 
 A spec with one output per input is a function, and its monotonicity is standard: $i\InputOrd j$
@@ -119,11 +118,10 @@ CALM acronym.
 \subsection{Coordination is for \commitment}
 What of coordination?  A \commitment isolates the contract a coordination
 mechanism achieves.  Our criterion identifies exactly the \commitments a
-spec's outputs require, independent of how they are implemented: via locks,
-barriers, consensus, etc.  An implementation is then correct when its
+spec's outputs require, independent of how they are implemented.  An implementation is correct when its
 mechanisms enforce those \commitments.
 In a composition of specs, coordination is \emph{tight}
-when an upstream stage makes every \commitment the composition needs (sufficient), and no others (necessary).  Guard Tightening shows how to order the upstream's outputs to achieve this.  In state-machine replication, for example, the consensus log
+when an upstream stage makes every \commitment the composition needs (sufficient), and no others (necessary).  Guard Tightening shows how to order the upstream's output domain to achieve this.  In state-machine replication, for example, the consensus log
 makes every \commitment; the replicated store needs none, so any coordination it employs is overhead (Section~\ref{sec:composition}).
 
 Distributed histories are captured under the same consistency criteria as
@@ -139,10 +137,10 @@ We make contributions in four categories:
 \emph{1. A unified model.} A system's observable behavior is captured via
         \spectype[s]. Consistency is defined as
         confluence of a spec's runs as input grows, unifying general consistency models,
-        application-specific requirements, and distributed consistency.
+        application-specific requirements, and their distributed executions.
 
 \noindent
-\emph{2. A unified criterion.} For functions between ordered domains,
+\emph{2. A unified criterion.} For specs with one output per input,
         Functional CALM shows that the runs are consistent exactly when the spec is monotone. For nondeterministic specs,
         we prove Complete CALM: Consistency As Lifted Monotonicity. Complete CAP is a corollary:
         the CAP tradeoff holds only under failure of Lifted Monotonicity.

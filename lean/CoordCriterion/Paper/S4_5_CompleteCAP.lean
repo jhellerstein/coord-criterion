@@ -51,7 +51,7 @@ conjecture more broadly: which specifications are subject to the CAP
 conjecture, and which are not?
 
 To pose the question, we separate the outputs that participants emit from
-the conclusions an observer, such as a client, may draw by combining them.  The spec permits such combinations, but no participant emits them, and
+the conclusions an observer, such as a client, may draw by combining them.  The spec permits an observer's combined conclusions, but no participant emits them, and
 availability does not need them."  Lean: Theorem `thm:complete-cap`,
 `«thm:complete-cap/E-eq-P»`, and Corollary `cor:complete-cap-any-system`
 below, in their existential form: some system has the two properties iff the
@@ -93,7 +93,7 @@ theorem «def:partitioned-history/unfolded» (H : History sp D n) (comp : Fin n 
 
 /-- **Def. `def:explicit-relation`** (Explicit possibility relation).  "An
 *explicit possibility relation*, or *explicit relation*, is a set `E ⊆ P` of
-rows whose outputs participants actually emit.  Write `E(i)` for its outputs at
+rows whose outputs participants may actually emit.  Write `E(i)` for its outputs at
 input `i`."  The paper follows the definition with the register: "These two
 outputs are in `E`.  A client that collects both responses sees the pair,
 which is in `P ∖ E`."  The voters of the election, later in the subsection,
@@ -105,8 +105,7 @@ abbrev «def:explicit-relation» {sp : Spec I O} (E : Table I O) : Prop :=
 
 /-- Example after Theorem `thm:complete-cap`, introduced by "Commitments and
 availability can still coexist when each commitment is made by a single
-participant, as the voters in the election of Section `sec:election-story`
-show" (prose-only signpost): "Return to the election of Section
+participant, as we see next" (prose-only signpost): "Return to the election of Section
 `sec:election-story`, now with the spec for the voters, which the registrar
 observes.  Each voter's ballot is a row
 of `E`, while the sets of ballots the registrar may observe across voters are
@@ -226,7 +225,8 @@ abbrev «def:local-continuation» (Sys : System sp D) : Prop :=
 
 /-- **Def. `def:partition-notions`** (Availability).  "The system has
 *Availability for `E`* when, in every partitioned history it produces, each
-participant `p` can emit every output in `R(i) ∩ E(i)`, where `(i,R)` is `p`'s
+participant `p` can emit every explicit output its state still permits at its
+current input, that is, every output in `R(i) ∩ E(i)`, where `(i,R)` is `p`'s
 final state."
 
 Lean: `AvailabilityAtEnd Sys` is the case `E = P` (= `AvailabilityFor sp.P Sys`);
@@ -361,8 +361,9 @@ theorem «sec:complete-cap/lm-for-S» (sp : Spec I O) :
 
 /-! ### Theorem `thm:complete-cap` -/
 
-/-- **Theorem `thm:complete-cap` (Complete CAP).**  "A spec escapes CAP for
-`E` if and only if it satisfies Lifted Monotonicity for `E`."
+/-- **Theorem `thm:complete-cap` (Complete CAP).**  "Let `E ⊆ P` be an explicit relation for a
+spec `𝒮`.  Then `𝒮` escapes CAP for `E` if and only if it satisfies Lifted
+Monotonicity for `E`."
 
 Lean: `E ⊆ P` is the hypothesis `hES`. -/
 theorem «thm:complete-cap» (sp : Spec I O) (D : Type) (E : Table I O)

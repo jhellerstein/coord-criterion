@@ -209,7 +209,7 @@ theorem «cor:upstream-commitments» {I M O : Type} [PO I] [PO M] [PO O] (sp : S
 /-- "This answers the opening puzzle.  By Proposition `prop:guard-test`, the
 store restricted to logs needs no commitment, so locks in the store would be
 pure overhead, and by Theorem `thm:sufficient-guards` the pipeline is
-consistent whenever the log is.  The store as a whole is not monotone, so by
+consistent if the log is.  The store as a whole is not monotone, so by
 Corollary `cor:upstream-commitments` some output of the log needs a commitment:
 the upstream log is where that belongs, and consensus provides it."  Lean: for the log `𝒫 = Inst.smrS1` and execution
 `Inst.execF δ σ₀`, every log is an output of the log, and the log is a
@@ -280,9 +280,8 @@ theorem «sec:tight-coordination/components» {I M O : Type} [PO I] [PO M] [PO O
 
 /-! ### Necessary and tight guards -/
 
-/-- Before Theorem `thm:guard-tightening`: "Necessity compares the rows the
-upstream's output events must exclude via canonical commitments with those the
-composite's must exclude."  Rows `(i,m)` and
+/-- Before Theorem `thm:guard-tightening`: "The order `≼_M` on the upstream's
+outputs determines which commitments it needs."  Rows `(i,m)` and
 `(k,x)` of `P₁` with `i ≼ k` are not confluent at `k` exactly when emitting `m`
 at `σ_{P₁}(i)` removes `(k,x)` by canonical commitment (Appendix `app:tight`).
 Lean: rows not confluent at `k` under a
@@ -431,8 +430,10 @@ theorem «sec:tight-coordination/commuting-log» :
   Tight.Log.commuting
 
 open Tight Tight.Log Comp Guard in
-/-- "Ordering the log by `⊑` treats such values as equivalent, as a log that
-orders only non-commuting commands does (Generalized Paxos, EPaxos)."  Lean, for the two commuting increments of the commuting
+/-- "Ordering the log by `⊑` instead treats such values as equivalent and,
+since the store is functional, makes the log a tight guard by Guard Tightening;
+a log that orders only non-commuting commands does just that (Generalized
+Paxos, EPaxos)."  Lean, for the two commuting increments of the commuting
 log: `Tight.Log.partial_order_log`, a log that records only which commands it
 has logged, behind a store answering with their number, is a tight guard
 (Appendix `app:tight`, Proposition `prop:tight-guards`(1)).  The general

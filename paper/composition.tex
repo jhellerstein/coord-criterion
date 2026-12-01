@@ -135,8 +135,7 @@ Monotonicity by Lemma~\ref{lem:composition}, a contradiction.
 
 This answers the opening puzzle.  By Proposition~\ref{prop:guard-test}, the
 store restricted to logs needs no \commitment, so locks in the store would be
-pure overhead, and by Theorem~\ref{thm:sufficient-guards} the pipeline is
-consistent whenever the log is.  The store as a whole is not monotone, so by
+pure overhead, and by Theorem~\ref{thm:sufficient-guards} the pipeline is consistent if the log is.  The store as a whole is not monotone, so by
 Corollary~\ref{cor:upstream-commitments} some output of the log needs a
 \commitment: the upstream log is where that belongs, and consensus provides
 it.
@@ -174,10 +173,10 @@ sufficient and a necessary guard, and the pipeline's coordination is then
 \emph{tight}.
 \end{definition}
 
-Necessity compares the rows the upstream's output events must exclude via
-canonical \commitments with those the composite's must exclude.  Which rows the
-canonical \commitments exclude depends on $\preceq_M$, and the prefix order of
-the commuting log excludes too many for the store.  We compare
+The order $\preceq_M$ on the upstream's outputs determines which \commitments
+it needs.  The prefix order makes $[A]$ and $[B,A]$ conflict, though the store
+treats them alike, so it demands an unnecessary \commitment.  We therefore
+compare
 $\preceq_M$ with a relation derived from $P_2$: $m'$ \emph{covers} $m$,
 written $m\sqsubseteq m'$, when every finite set of outputs in $P_2(m)$ has a
 common extension in $P_2(m')$.  Confluence of rows and canonical
@@ -237,9 +236,10 @@ keeps them apart: $(\{A\},[A])$ and
 $(\{A,B\},[B,A])$ are not confluent at $\{A,B\}$ under the prefix order but
 confluent at $\{A,B\}$ under $\sqsubseteq$.  So the commuting log is a
 sufficient guard but not a necessary one.  Ordering the log by $\sqsubseteq$
-treats such values as equivalent, as a log that orders only non-commuting
-commands does (Generalized Paxos~\cite{lamport2005generalized},
-EPaxos~\cite{moraru2013epaxos}).  Reversing the order
+instead treats such values as equivalent and, since the store is functional,
+makes the log a tight guard by Guard Tightening; a log that orders only
+non-commuting commands does just that (Generalized
+Paxos~\cite{lamport2005generalized}, EPaxos~\cite{moraru2013epaxos}).  Reversing the order
 on $M$ in the boolean toggle below is reordering by $\sqsubseteq$.  Without
 greatest answers, a gap can remain.  Let $\Spec_1$ emit $z$ at input
 $\mathit{lo}$ and any $n_k$ at a larger input $\mathit{hi}$, and let $\Spec_2$

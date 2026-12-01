@@ -256,9 +256,11 @@ upper fiber \outrel $o$.
 \end{definition}
 
 So $\bot$ is legal in panels~(a) and~(b), and $a$ in panel~(c).  Possibilities
-can also be removed deliberately.  Closing the polls in panel~(d) rules out
-$aba$ and $abb$, and no remaining row \outrel them: this is a \commitment,
-the fateful decision of the introduction.  A row $(k,u)$ is \emph{\outrelpast} by another
+can also be removed deliberately.  In panel~(d), a registrar that implements
+the spec closes the polls when it emits $\bot$ at $ab\novote$, removing
+$(aba,a)$ and $(abb,b)$ while keeping the current input.  No remaining row
+\outrel them: this is a \commitment, the fateful decision of the
+introduction.  A row $(k,u)$ is \emph{\outrelpast} by another
 row $(k,w)$ at the same input when $w$ \outrel $u$.
 
 \begin{definition}[\Commitment]
@@ -275,6 +277,12 @@ $R'\subsetneq R$ and
 \end{equation}
 It leaves the current input unchanged: $j=i$.
 \end{definition}
+
+Closing the polls was not required by the spec: $\bot$ was already legal, so
+it was the registrar's choice, made through a \emph{\commitment event}.
+\Commitment events are optional choices made by systems, beyond what a spec
+requires; this section uses only canonical \commitments, and we return to
+\commitment events in Section~\ref{sec:systems}.
 
 In a functional spec each input has one row, so the last condition always
 holds.  When $o$ is not legal,
@@ -355,18 +363,7 @@ order is Functional CALM in miniature: the spec is monotone under the original
 order, where later outputs \outrelbase every earlier one; under the equality order
 it is non-monotone, and some outputs can be emitted only with a \commitment.
 
-Panel~(d) of Figure~\ref{fig:election-frames}, by contrast, reflects a
-\commitment that the spec does not require.  A \emph{system} that implements a
-spec may make one through a \emph{\commitment event}.  We return to the original output order,
-but here the system acts as
-a registrar that, when it emits $\bot$ at $ab\novote$, also closes the polls,
-removing the still-possible rows $(aba,a)$ and $(abb,b)$ and keeping the current input
-unchanged.  The output was already legal; every output still possible
-\outrelpast $\bot$.  After the event, the upper fiber is determined at
-$\{\bot\}$.  Closing the polls was a \commitment the registrar chose to make, not forced by the output.
-A spec itself has only input and output events, and this section uses only
-canonical \commitments.  We return to \commitment events in
-Section~\ref{sec:systems}.
+
 
 \paragraph{Runs and consistency.}
 Runs are the foundation of the consistency side of CALM.  A spec's runs are
@@ -413,7 +410,7 @@ This motivates our first use of confluence, for rows.  Rows with a common
 inputs, and \emph{row-inconsistent} otherwise.  When the context is clearly
 about rows, we say simply \emph{consistent} or \emph{inconsistent}.
 
-Our two rows $(ab\novote,\bot)$ and $(aba,a)$ are therefore inconsistent under the
+Our example rows $(ab\novote,\bot)$ and $(aba,a)$ are therefore inconsistent under the
 equality order, so a run that emits $\bot$ at $ab\novote$ must apply the canonical \commitment $x_\bot$.
 
 Runs follow the same pattern: they are \emph{confluent at} $j$ when they can

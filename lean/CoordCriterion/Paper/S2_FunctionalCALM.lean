@@ -325,9 +325,10 @@ theorem «sec:election-story/exposable-panels» :
       Exposable (canon elec baa) (.win .a) :=
   elec_panels_exposable
 
-/-- "Possibilities can also be removed deliberately.  Closing the polls in
-panel (d) rules out `aba` and `abb`, and no remaining row extends them: this is
-a commitment, the fateful decision of the introduction.  A row `(k,u)` is *extended* by
+/-- "Possibilities can also be removed deliberately.  In panel (d), a registrar
+that implements the spec closes the polls when it emits `⊥` at `ab_`, removing
+`(aba,a)` and `(abb,b)` while keeping the current input.  No remaining row
+extends them: this is a commitment, the fateful decision of the introduction.  A row `(k,u)` is *extended* by
 another row `(k,w)` at the same input when `w` extends `u`."
 
 **Def. `def:commitment`** (Commitment).  "A *commitment* is a partial function
@@ -462,10 +463,9 @@ theorem «sec:election-story/equality-order-commitment» :
 /-- Fig. `fig:election-frames`(d): "After (b), then polls closed … upper fiber
 `{⊥}`; determined; `⊥` is the result."  Caption: "In (d) the registrar closes
 the polls, a commitment that emitting `⊥` does not require, and emits `⊥`."
-Text: "We return to the original output order, but here the system acts as a registrar that, when it emits `⊥` at `ab_`,
-also closes the polls, removing the still-possible rows `(aba,a)` and `(abb,b)` and
-keeping the current input unchanged. … After the event, the upper fiber is
-determined at `{⊥}`."
+Text: "In panel (d), a registrar that implements the spec closes the polls when
+it emits `⊥` at `ab_`, removing `(aba,a)` and `(abb,b)` while keeping the
+current input."
 
 Closing the polls is the commitment `Figures.closePolls` (a commitment in the
 sense of Def. `def:commitment`, §4.3); the registrar applies it in the
@@ -512,12 +512,11 @@ theorem «fig:nonmonotone-frame/matches-d» (k : Ballots) (r : Res) :
     Figures.Elec.panelD.R k r ↔ outputTable (canon elecEq bab) ⟨.bot⟩ k ⟨r⟩ :=
   Figures.Elec.panelD_matches_e k r
 
-/-- "Panel (d) of Figure `fig:election-frames`, by contrast, reflects a
-commitment that the spec does not require.  A *system* that implements a spec
-may make one through a *commitment event*. … Closing the polls was a
-commitment the registrar chose to make, not forced by the output.  A spec itself
-has only input and output events, and this section uses only canonical
-commitments.  We return to commitment events in Section `sec:systems`."  For the registrar of panel (d): its run
+/-- "Closing the polls was not required by the spec: `⊥` was already legal, so
+it was the registrar's choice, made through a *commitment event*.  Commitment
+events are optional choices made by systems, beyond what a spec requires; this
+section uses only canonical commitments, and we return to commitment events in
+Section `sec:systems`."  For the registrar of panel (d): its run
 `apply([closePolls])`, `output(⊥)` has an observably equivalent `output(⊥)` of
 the transition system, whose table contains panel (d)'s.  The general
 statement is Lemma `lem:canonical-equivalent` (`CC.canonical_equivalent`,

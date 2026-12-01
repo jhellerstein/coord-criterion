@@ -167,7 +167,7 @@ theorem «def:relational-specification/nondeterministic» {I O : Type} [PO I] [P
 
 /-- **Def. `def:nondeterministic`** (Nondeterministic I/O specification).  "An
 I/O specification is *nondeterministic* when some fiber contains more than one
-output.  Specification nondeterminism describes which results are permitted, not
+output.  Specification nondeterminism describes permitted results, not
 how a system chooses among them, and does not by itself imply a
 commitment."  Lean reading: there exist `i, o, o'` with `o ≠ o'` and both in
 `sp.P i`. -/
@@ -229,7 +229,7 @@ theorem «def:fiber-directedness/singleton» {I O : Type} [PO I] [PO O] {sp : Sp
 
 /-- "Directedness is more permissive than a join-semilattice.  It asks only that
 each finite set of outputs in a fiber have some common output extension within
-the fiber, while a join-semilattice requires a least one.  For example, the
+the fiber, while a join-semilattice requires a *least* one.  For example, the
 fiber `{{a},{b},{a,b,c},{a,b,d},{a,b,c,d}}` under inclusion is directed, since
 `{a,b,c,d}` extends every member, but `{a}` and `{b}` have no least common
 output extension: `{a,b,c}` and `{a,b,d}` are both minimal."  The fiber is the
