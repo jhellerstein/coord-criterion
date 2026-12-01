@@ -137,7 +137,7 @@ Highly Available Transactions, Invariant Confluence, and later CALM refinements 
 
 Prior CALM results stop at monotonicity: for non-monotone
 specs, they say only that coordination is needed somewhere.  Our
-unified framework says exactly
+framework says exactly
 what coordination a spec needs, and when.  A non-monotone
 spec's outputs drive irrevocable \emph{\commitments} that are required for consistency,
 enforceable by coordination mechanisms like locks, atomics, or consensus.
@@ -175,7 +175,7 @@ as consensus logs in front of a replicated store.
 Concurrent systems rely on coordination mechanisms ranging from
 atomic instructions and locks to barriers and consensus protocols.  These mechanisms
 often become the
-dominant cost in these systems. Yet too little coordination
+dominant cost in these systems, and they are tricky to get right. Too little coordination
 produces heisenbugs: rare, timing-dependent anomalies that are hard to
 reproduce.  Too much adds overhead and latency, and in distributed settings
 sacrifices availability.  So when is coordination avoidable, and when is it
@@ -185,13 +185,13 @@ question for one class of programs, consistency models, or design patterns, in
 formalisms that cannot be compared or combined.  This leaves developers
 guessing.
 
-CALM's answer is a crisp, bidirectional criterion: a problem has a consistent,
+CALM's answer was a crisp, bidirectional criterion: a problem has a consistent,
 coordination-free distributed implementation exactly when it is
-monotonic~\cite{hellerstein2020keeping,hellerstein2010declarative}. Its proof
-covers a restricted setting: Datalog programs evaluated by relational transducer
-networks~\cite{ameloot2013relational}. CAP's answer is that a networked
+monotonic~\cite{hellerstein2020keeping,hellerstein2010declarative}. But its proof
+covered a restricted setting: Datalog programs evaluated by relational transducer
+networks~\cite{ameloot2013relational}. CAP's answer was that a networked
 shared-data system cannot be both consistent and available during a
-partition~\cite{brewer2000towards,brewer2012cap}. Its proof covers another
+partition~\cite{brewer2000towards,brewer2012cap}. But its proof covered another
 restricted setting: linearizable registers~\cite{gilbert2002cap}. Both are
 invoked broadly: CALM as a rule that monotone programs need no coordination, CAP
 as a general constraint on distributed systems. The folklore outgrew the
@@ -242,11 +242,11 @@ $o$.
 
 As a system runs, possibilities narrow: the spec's table loses rows.  When new
 input arrives, the world has moved on, and rows that cannot be reached by
-extending that input are lost.  When the system decides among possibilities, it
+subsequent input extension are lost.  When the system decides among possibilities, it
 makes a controlled decision to remove rows.  The decision is fateful if some
 removed output has no remaining output that \outrel it.
 Choosing between two candidates in a leader election is fateful: no
-remaining possibility subsumes the loser having won.  So is closing the polls early,
+remaining row subsumes the possibility of the loser having won.  Closing the polls early is also fateful,
 ruling out every row with a late ballot.  We call a fateful decision a
 \emph{\commitment}.
 
@@ -1906,7 +1906,8 @@ where a non-monotone operator, such as aggregation, needs all of its input to
 produce an output~\cite{wilschut1991dataflow,graefe1990volcano}. MapReduce
 instead coupled barrier coordination into every communication phase,
 so even monotone parallel operators like join had to wait for coordination.
-Parallel complexity models that count rounds, including Valiant's BSP model,
+This is not merely a software engineering decision:
+parallel complexity models that count rounds, including Valiant's BSP model,
 similarly conflate communication and
 coordination~\cite{valiant1990bsp,karloff2010mrc}.
 
@@ -1920,8 +1921,8 @@ specification~\cite{codd1970relational} to a broader domain,
 demonstrating that full distributed systems could be implemented in declarative
 languages, with practical
 payoffs~\cite{loo2005overlays,loo2009declarative,chu2007declarative,alvaro2010boom,alvaro2011bloom}.
-That validation, combined with query processing intuition, suggested the answer
-to the CALM question: coordination of any kind is required if and only if the
+The generality of declarative networking applications, combined with query processing intuition, suggested the answer
+to the CALM question: coordination in any system is required if and only if the
 system's declarative specification is non-monotone. Ameloot et al.\ proved it
 for relational languages~\cite{ameloot2013relational}.
 
@@ -1948,7 +1949,8 @@ satisfies them. Tight coordination instead shows where a composition's \commitme
 
 Underlying these issues is a reassessment of Codd's lesson of declarativity: how
 little structure must be declared to be
-useful? The question is timely. Coding agents today translate from natural
+useful?
+The question is timely. Coding agents today translate from natural
 language to imperative code that is often rife with bugs. This has renewed
 interest in formal languages like
 Lean~\cite{demoura2021lean4} as targets for agents,
@@ -1957,8 +1959,8 @@ correctness~\cite{hellerstein2023codd,an2025neurosymbolic}.
 % This presents a renewed
 % opportunity for declarative programming languages, but, as in declarative networking,
 % such languages still require a relatively high degree of detail.
-\spectype[s] and composition point to the possibility of
-formally specifying programs at an even higher level.
+\spectype[s] and composition point to the utility of
+formally specifying programs at a higher level still.
 % , suggesting we could declare far less detail
 % and still get the neurosymbolic advantage of heuristic search for
 % provably correct implementations.
