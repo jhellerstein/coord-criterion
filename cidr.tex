@@ -5,6 +5,7 @@
 \usepackage{xspace}
 \usepackage{booktabs}
 \usepackage{tikz}
+\captionsetup{textfont=normalfont}  % caption text in regular weight (class default is bold)
 \usepackage{colortbl}
 
 \setlist{nosep,leftmargin=1.25em}
@@ -1142,7 +1143,7 @@ reaches the same state $(j,R)$.
   \begin{tikzpicture}[x=.82cm,y=.58cm,>=stealth,
                       every node/.style={font=\footnotesize}]
     % Direct delivery.
-    \node[anchor=west,font=\small] at (-1,7.2) {(a) Direct delivery $H_d$};
+    \node[anchor=west,font=\small] at (-1,6.2) {(a)};
     \node[anchor=east] at (.35,5.5) {$p$};
     \node[anchor=east] at (.35,3.9) {$q$};
     \node[anchor=west] at (.6,5.5) {$\sigma_a$};
@@ -1167,7 +1168,8 @@ reaches the same state $(j,R)$.
     \node[anchor=west] at (6.6,3.9) {$\sigma_1$};
 
     % Forwarded delivery.
-    \node[anchor=west,font=\small] at (-1,2.3) {(b) Forwarded delivery $H_f$};
+    \begin{scope}[yshift=.52cm]
+    \node[anchor=west,font=\small] at (-1,1.35) {(b)};
     \node[anchor=east] at (.35,.65) {$p$};
     \node[anchor=east] at (.35,-.95) {$q$};
     \node[anchor=west] at (.6,.65) {$\sigma_a$};
@@ -1195,11 +1197,11 @@ reaches the same state $(j,R)$.
     \node[above] at (8.2,1.0) {$C_f$};
     \node[anchor=west] at (8.35,.65) {$\sigma_1$};
     \node[anchor=west] at (8.35,-.95) {$\sigma_1$};
+    \end{scope}
   \end{tikzpicture}
-  \caption{Two histories from $\sigma_a=\sigma_P(a\novote\novote)=(a\novote\novote,R_0)$ to
-  $\sigma_1=(ab\novote,R_1)$, with $R_0$ and $R_1$ the tables of
-  Figure~\ref{fig:election-frames}(a) and~(b).  In (a) each participant records
-  $\mathsf{input}(ab\novote)$ directly; in (b) $q$ records it after receiving $m$.  Dashed lines are consistent cuts.}
+  \caption{Two histories from $\sigma_a=\sigma_P(a\novote\novote)$ to
+  $\sigma_1=\sigma_P(ab\novote)$; in (b), $q$ learns $ab\novote$ from $p$'s
+  message $m$.  Dashed lines are consistent cuts.}
   \label{fig:participant-runs}
 \end{figure}
 
