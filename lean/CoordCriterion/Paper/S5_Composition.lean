@@ -430,7 +430,7 @@ theorem «sec:tight-coordination/commuting-log» :
   Tight.Log.commuting
 
 open Tight Tight.Log Comp Guard in
-/-- "Ordering the log by `⊑` instead treats such values as equivalent and,
+/-- "Ordering the log by `⊑` treats such values as equivalent and,
 since the store is functional, makes the log a tight guard by Guard Tightening;
 a log that orders only non-commuting commands does just that (Generalized
 Paxos, EPaxos)."  Lean, for the two commuting increments of the commuting

@@ -432,7 +432,7 @@ File `Paper/S5_Composition.lean`; paper source `paper/composition.tex`.
 | `«sec:tight-coordination/consensus-log»` | theorem | "When the store answers each command in turn, as in state-machine replication, `⊑` is the prefix order, and the consensus log is a tight guard: |
 | `«sec:tight-coordination/cover-each-other»` | theorem | "When the store reports only its state and `A` and `B` commute, `[A,B]` and `[B,A]` cover each other." Lean: |
 | `«sec:tight-coordination/commuting-log»` | theorem | "When the store reports only its state and `A` and `B` commute, `[A,B]` and `[B,A]` cover each other. |
-| `«sec:tight-coordination/partial-order-log»` | theorem | "Ordering the log by `⊑` instead treats such values as equivalent and, since the store is functional, makes the log a tight guard by Guard Tightening; a log… |
+| `«sec:tight-coordination/partial-order-log»` | theorem | "Ordering the log by `⊑` treats such values as equivalent and, since the store is functional, makes the log a tight guard by Guard Tightening; a log that ord… |
 | `«sec:tight-coordination/gap»` | theorem | "Without greatest answers, a gap can remain. |
 | `«sec:composite-calm/all-monotone»` | theorem | "Composite CALM asks a stronger question: |
 | `«sec:composite-calm/complete-calm»` | theorem | "The composite is itself an I/O specification. |

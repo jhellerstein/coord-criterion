@@ -709,7 +709,7 @@ abbrev «prop:confluence/survivor-condition» {I O : Type} [PO I] [PO O] {sp : S
 
 /-- Before Lemma `lem:confluence-legality`: "Consistency is a safety property
 of the spec's runs: it guarantees that a common state exists, not that a
-system reaches it (Section `sec:commitment-conflict`). … With the survivor test, consistency comes down to legality:"  The first sentence is the reading of Def.
+system reaches it (Section `sec:commitment-conflict`). … With the survivor test, consistency comes down to legality."  The first sentence is the reading of Def.
 `def:consistency` (prose); Lean states the second, which is the lemma in the
 form `Spec.Consistent ↔ Spec.RunsLegal`. -/
 theorem «sec:functional-calm-theorem/safety-of-runs» {I O : Type} [PO I] [PO O] (sp : Spec I O) :

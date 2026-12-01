@@ -1,10 +1,9 @@
 \section{Distributed Execution}
 \label{sec:distributed-execution}
 
-This section models distributed execution, with many independent
-\emph{participants}: units of computation with private state that communicate
-via explicit messages, abstracting processes, nodes, replicas, actors, and
-clients.  We give Functional CALM and Complete CALM a distributed reading,
+This section models distributed execution across \emph{participants}:
+computational units with private state communicating via explicit messages,
+akin to processes, nodes, replicas, or actors.  We give Functional CALM and Complete CALM a distributed reading,
 including a convergence guarantee for functional specs
 (Corollary~\ref{cor:convergence}), then define systems, relate their runs to
 canonical runs, and show when the runs of systems are consistent; Complete CAP
@@ -210,12 +209,12 @@ A system can decide earlier than its outputs require, but the \commitments
 those outputs require are the same.
 
 The registrar shows that the lemma has no converse.  After closing the polls
-at $ab\novote$, it cannot accept the late ballot $aba$, while under the
-original output order a canonical run can emit $\bot$, accept $aba$, and emit
-$a$.  In general, systems may constrain their runs arbitrarily
+at $ab\novote$ (Figure~\ref{fig:election-frames}(d)), it cannot accept the late
+ballot $aba$.  But a canonical run can emit $\bot$, accept $aba$, and emit $a$.
+In general, systems may constrain their runs arbitrarily
 (Appendix~\ref{app:bases}), so their remainder tables may lack rows that their
-canonical runs keep, and a spec's runs can be consistent while a system's runs
-are not.
+canonical runs keep.  Hence a spec's runs can be consistent while a system's
+runs are not.
 
 The CALM and CAP criteria are about specs and
 their canonical runs.  A system with no \commitment events inherits their

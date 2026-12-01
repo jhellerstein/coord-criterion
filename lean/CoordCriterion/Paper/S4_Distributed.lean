@@ -135,7 +135,7 @@ theorem «def:participant-run/is-run» {D : Type} {n : Nat} {sp : Spec I O}
 
 /-- **Fig. participant-runs** (`fig:participant-runs`).  "Two histories
 from `σ_a = σ_P(a__)` to `σ_1 = (ab_, R_1)` … In Figure participant-runs, the
-input `ab_` reaches `q` directly or through a message from `p`.  The histories
+input `ab_` reaches `q` directly (a) or through a message from `p` (b).  The histories
 differ, but at either cut each participant run is `input(ab_)`, so both
 endpoints are `(σ_1, σ_1)`."
 
