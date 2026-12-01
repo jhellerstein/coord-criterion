@@ -174,8 +174,8 @@ as consensus logs in front of a replicated store.
 
 Concurrent systems rely on coordination mechanisms ranging from
 atomic instructions and locks to barriers and consensus protocols.  These mechanisms
-often become the
-dominant cost in these systems, and they are tricky to get right. Too little coordination
+become the
+dominant cost in many systems, and they are tricky to get right. Too little coordination
 produces heisenbugs: rare, timing-dependent anomalies that are hard to
 reproduce.  Too much adds overhead and latency, and in distributed settings
 sacrifices availability.  So when is coordination avoidable, and when is it
@@ -242,7 +242,7 @@ $o$.
 
 As a system runs, possibilities narrow: the spec's table loses rows.  When new
 input arrives, the world has moved on, and rows that cannot be reached by
-subsequent input extension are lost.  When the system decides among possibilities, it
+extending that input are lost.  When the system decides among possibilities, it
 makes a controlled decision to remove rows.  The decision is fateful if some
 removed output has no remaining output that \outrel it.
 Choosing between two candidates in a leader election is fateful: no
@@ -1908,7 +1908,7 @@ instead coupled barrier coordination into every communication phase,
 so even monotone parallel operators like join had to wait for coordination.
 This is not merely a software engineering decision:
 parallel complexity models that count rounds, including Valiant's BSP model,
-similarly conflate communication and
+also conflate communication and
 coordination~\cite{valiant1990bsp,karloff2010mrc}.
 
 % \enlargethispage{\baselineskip}
@@ -1948,8 +1948,7 @@ operation the weakest consistency or isolation level a storage system offers tha
 satisfies them. Tight coordination instead shows where a composition's \commitments belong and which of them are unnecessary, without a fixed menu of levels.
 
 Underlying these issues is a reassessment of Codd's lesson of declarativity: how
-little structure must be declared to be
-useful?
+little structure must be declared to be useful?
 The question is timely. Coding agents today translate from natural
 language to imperative code that is often rife with bugs. This has renewed
 interest in formal languages like
