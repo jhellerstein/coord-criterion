@@ -604,9 +604,10 @@ abbrev «def:confluence» {I O : Type} [PO I] [PO O] {sp : Spec I O}
     (fam : List (State sp)) (j : I) : Prop :=
   ConfluentAt fam j
 
-/-- **Def. `def:consistency`** (Consistency of a spec).  "The runs of an I/O
-specification are *consistent* when every finite family of them is confluent
-at every common input extension of their current inputs."  The common input
+/-- **Def. `def:consistency`** (Consistency of a spec).  "An I/O specification is
+*consistent*, and we say its runs are consistent, when every finite family of
+its runs is confluent at every common input extension of their current
+inputs."  The common input
 extension `j` ranges over every `j` above all current inputs, including inputs
 at which some run's outputs have removed every row; `Spec.Consistent`
 quantifies over exactly these.  Runs may emit any permitted output, legal or
@@ -716,9 +717,10 @@ theorem «sec:functional-calm-theorem/safety-of-runs» {I O : Type} [PO I] [PO O
     sp.Consistent ↔ sp.RunsLegal :=
   consistent_iff_runsLegal sp
 
-/-- **Lemma `lem:confluence-legality`** (Confluence and legality).  "The runs
-of an I/O specification are consistent if and only if no output event of any
-run applies a commitment."  Proof sketch: "First assume the runs are
+/-- **Lemma `lem:confluence-legality`** (Consistency and legality).  "The runs
+of an I/O specification are consistent if and only if every output any run
+emits is legal when emitted, that is, if no output event applies a
+commitment."  Proof sketch: "First assume the runs are
 consistent, and suppose some run's output event `output(o)` applies `x_o`.  It
 removes some row `(k,y)` that is not confluent with `(i,o)` at `k`.
 Compare that run with one from the state before that event that instead takes

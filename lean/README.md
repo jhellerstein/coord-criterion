@@ -221,7 +221,7 @@ File `Paper/S2_FunctionalCALM.lean`; paper source `paper/functional-calm.tex`.
 | `«prop:confluence»` | theorem | "A set of runs can be continued to a common state exactly when their current remainder tables share a row at the target input:" **Prop. |
 | `«prop:confluence/survivor-condition»` | abbrev | Prop. |
 | `«sec:functional-calm-theorem/safety-of-runs»` | theorem | Before Lemma `lem:confluence-legality`: |
-| `«lem:confluence-legality»` | theorem | **Lemma `lem:confluence-legality`** (Confluence and legality). |
+| `«lem:confluence-legality»` | theorem | **Lemma `lem:confluence-legality`** (Consistency and legality). |
 | `«lem:confluence-legality/example»` | theorem | Example after Lemma `lem:confluence-legality`: |
 | `«cor:state-by-input»` | theorem | "In the functional case, monotonicity has a strong consequence: |
 | `«cor:state-by-input/input-suffices»` | theorem | After Cor. |
@@ -386,7 +386,7 @@ File `Paper/S4_5_CompleteCAP.lean`; paper source `paper/distributed.tex`.
 | `«sec:complete-cap/lm-for-S»` | theorem | Supporting step for `«thm:complete-cap/E-eq-P»`: |
 | `«thm:complete-cap»` | theorem | **Theorem `thm:complete-cap` (Complete CAP).** "Let `E ⊆ P` be an explicit relation for a spec `𝒮`. |
 | `«thm:complete-cap/E-eq-P»` | theorem | "For `E=P`, a spec escapes CAP exactly when Lifted Monotonicity holds" (first half). |
-| `«cor:complete-cap-any-system»` | theorem | **Corollary `cor:complete-cap-any-system`.** "If some system for a spec has Availability for `E` and Partition Consistency, then so does the spec's canonical… |
+| `«cor:complete-cap-any-system»` | theorem | **Corollary `cor:complete-cap-any-system`** (CAP depends on the spec). |
 | `«sec:complete-cap/necessity-any-system»` | theorem | Full paper: |
 | `«sec:complete-cap/proof-system-commitment-free»` | theorem | "For `E=P`, … the canonical system then needs no commitment" (second half; for the canonical system itself see `«sec:complete-cap/canonical-system-commitment… |
 | `«sec:complete-cap/canonical-system-commitment-free»` | theorem | "For `E=P`, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no commitment." Lean: |
@@ -411,13 +411,13 @@ File `Paper/S5_Composition.lean`; paper source `paper/composition.tex`.
 | `«eq:spec-composition»` | theorem | Eq. |
 | `«sec:composition/seq-total»` | theorem | "Every `i ∈ I` has a nonempty fiber in `P₂ ∘ P₁`, since `P₁` is total on `I` and `P₂` is total on `M` (it has a row at every `m ∈ M`)." Lean: |
 | `«sec:composition/middle-totality-needed»` | theorem | Totality of `P₂` on *all* of `M` is needed (not stated in the paper; it explains the hypothesis above). |
-| `«lem:composition»` | theorem | **Lemma `lem:composition`** (Composition): |
+| `«lem:composition»` | theorem | **Lemma `lem:composition`** (Monotone composition): |
 | `«sec:composition/associativity»` | theorem | "By associativity the lemma extends to finite pipelines." |
 | `«sec:composition/function-tables»` | theorem | "For a function `f`, its table `{(i,f(i))}` satisfies Lifted Monotonicity exactly when `f` is monotone (Section `sec:lifted-monotonicity`)." Lean: |
 | `«sec:tight-coordination/kvs-on-logs»` | theorem | "We return to the replicated store of the opening. |
 | `«def:sufficient-guard»` | theorem | **Definition `def:sufficient-guard`** (Sufficient guard): |
 | `«prop:guard-test»` | theorem | **Proposition `prop:guard-test`** (Guard test): |
-| `«thm:sufficient-guards»` | theorem | **Theorem `thm:sufficient-guards`** (Sufficient guards): |
+| `«thm:sufficient-guards»` | theorem | **Theorem `thm:sufficient-guards`** (Pipelines with sufficient guards): |
 | `«cor:upstream-commitments»` | theorem | **Corollary `cor:upstream-commitments`** (Upstream commitments): |
 | `«sec:tight-coordination/locks-overhead»` | theorem | "This answers the opening puzzle. |
 | `«sec:tight-coordination/nesting»` | theorem | "Longer pipelines nest: |

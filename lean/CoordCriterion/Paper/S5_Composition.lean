@@ -69,7 +69,7 @@ theorem «sec:composition/middle-totality-needed» :
       ¬ (Comp.restrict (Comp.tcomp Comp.s1.P Comp.t2)).LiftedMono :=
   Comp.restricted_middle_counterexample
 
-/-- **Lemma `lem:composition`** (Composition): "If `Spec₁` and `Spec₂`
+/-- **Lemma `lem:composition`** (Monotone composition): "If `Spec₁` and `Spec₂`
 satisfy Lifted Monotonicity, then so does the I/O specification with
 table `P₂ ∘ P₁`." -/
 theorem «lem:composition» {I M O : Type} [PO I] [PO M] [PO O] {sp1 : Spec I M} {sp2 : Spec M O}
@@ -139,7 +139,7 @@ theorem «prop:guard-test» {I M O : Type} [PO I] [PO M] [PO O] (sp : Spec I M)
     (Guard.Proper sp sk ↔ (Guard.rest sp sk).Consistent) :=
   ⟨Guard.proper_iff, Guard.proper_iff_consistent⟩
 
-/-- **Theorem `thm:sufficient-guards`** (Sufficient guards): "Suppose `𝒮₁` is
+/-- **Theorem `thm:sufficient-guards`** (Pipelines with sufficient guards): "Suppose `𝒮₁` is
 a sufficient guard for `𝒮₂`, and fix any system for `𝒮₁`.
 Then `𝒮₂|_{𝒮₁}` answers each output of a run `ρ` of that system without
 commitment, and the pipeline's runs are consistent whenever those of the
