@@ -786,8 +786,7 @@ With the survivor test, consistency comes down to legality. An output that is
 not legal needs a \commitment, which removes a row $(k,y)$ that another run may
 keep; the two runs then share no row at $k$ and cannot be reconciled.
 
-\begin{lemma}[Confluence and legality]
-  \jmh{Peter: this is a bad name.}
+\begin{lemma}[Consistency and legality]
 \label{lem:confluence-legality}
 The runs of an \spectype are consistent if and only if every output any run emits
 is legal when emitted, that is, if no output event applies a \commitment.
@@ -1343,11 +1342,7 @@ $a$.  In general, systems may constrain their runs arbitrarily, so their
 remainder tables may lack rows that their canonical runs keep. Hence a spec's
 runs can be consistent while a system's runs are not.
 
-The CALM and CAP criteria are
-about specs and their canonical runs. A system with no \commitment events
-inherits their confluence, since its runs are canonical runs. A system
-with \commitments of its own keeps at most the rows of its canonical runs, and
-its confluence depends on which rows those \commitments remove.
+
 
 \subsection{The Complete CAP theorem}
 \label{sec:complete-cap}
@@ -1430,8 +1425,8 @@ one condition.
 
 \begin{definition}[Lifted Monotonicity for $E$]
 \label{def:lm-for-A}
-$\Spec$ satisfies \emph{Lifted Monotonicity for $E$} when every finite set of
-rows of $E$ with a common \indesc $j$ has a common \outnoun in $\fiber{j}$.
+$\Spec$ satisfies \emph{Lifted Monotonicity for $E$}, and we say $E$ is
+\emph{lifted monotone}, when every finite set of rows of $E$ with a common \indesc $j$ has a common \outnoun in $\fiber{j}$.
 \end{definition}
 
 \begin{theorem}[Complete CAP]
@@ -1700,7 +1695,12 @@ mapping in detail, adds classical distributed-computing problems
 including consensus, leader election and snapshots, and gives \commitment bases
 for 2PL and MVTO~\cite{hellerstein2026completecalmfull}.
 
-\jmh{Peter liked the 3 patterns.}
+Three patterns of non-monotonicity recur in this literature.  In each, an
+output settles something the input has not: \emph{ordering} outputs fix an
+order among concurrent events, \emph{choosing} outputs select among competing
+values, and \emph{blocking} outputs rule out an input before it arrives.  A
+system either enforces such an output with a \commitment or leaves it
+unenforced, risking observable inconsistency.
 
 \subsection{Query monotonicity}
 \label{sec:query-instance}
@@ -1728,7 +1728,7 @@ replicated objects.
 
 \jmh{Peter says this is an outlier in terms of not explaining how.}
 Baccaert and Ketsman consider nondeterministic specs in a
-CALM context, including leader election~\cite{baccaert2023dcbq,baccaert2026spectrum}, which chooses one candidate among competing ones.
+CALM context, including leader election~\cite{baccaert2023dcbq,baccaert2026spectrum}, which chooses one candidate among competing ones, a choosing output.
 They keep the relational transducer setting, with a small extension that models
 explicitly where input facts are placed.  Their aims differ from ours: they ask
 what shared system knowledge, such as identifiers or the list of all
@@ -1762,7 +1762,7 @@ test: a later removal grows $R$ and shrinks the answer.
 The composite is then not monotone; since the semilattice stage needs no
 \commitment, Corollary~\ref{cor:upstream-commitments} puts the \commitment on
 the query. An
-answer that exposes an element as present blocks its removal before it arrives.  The two-phase set does not enforce the block: it
+answer that exposes an element as present blocks its removal before it arrives, a blocking output.  The two-phase set does not enforce the block: it
 accepts the removal, and the answer is contradicted.
 
 Semilattice join laws are neither sufficient nor necessary for consistent observation.  They do not make a query safe to
@@ -1812,8 +1812,8 @@ transactions on different sides of a partition that each read the initial
 version of an item and then write it.  Each side can
 answer its read only with that version, since neither has received the
 other's write, and no complete history containing both answers avoids Lost
-Update: each answer orders its own transaction before the other's write, and the read
-rule enforces no single order.
+Update: each answer orders its own transaction before the other's write, ordering
+outputs that the read rule does not enforce.
 
 The timestamp condition in the theorem is required, correcting an error in
 the extended HAT paper~\cite{bailis2013hatextended}.  That paper's pseudocode
@@ -1874,7 +1874,8 @@ In Bailis et al.'s payroll example, employee IDs must be unique, yet two
 replicas can concurrently assign the same unused ID (say, 7) to two employees.
 The history with both assignments \inrel each history with only one.  But every state that \outrel both single-assignment
 states has two employees with ID~7, violating the invariant, so $T$ is not
-invariant confluent.  Unique IDs ask each assignment of ID~7 to choose one employee among those competing for it.  Without a \commitment, each replica chooses its own,
+invariant confluent.  Unique IDs ask each assignment of ID~7 to choose one employee among those competing for it, a choosing
+output.  Without a \commitment, each replica chooses its own,
 and the merged state violates the invariant.
 
 \subsection{Operational models and scope}
