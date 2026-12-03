@@ -821,15 +821,12 @@ to emit, and consistency follows.  \fullproof
 \end{proof}
 
 \paragraph{Classical CALM and CRDTs.}
-Functional CALM restates the familiar CALM dichotomy at the level of the spec
-rather than inside a particular programming language.
+Functional CALM captures the familiar CALM dichotomy at the spec level.
 Classical CALM fits, with inputs $J$ as sets of facts ordered by
 inclusion and output views $Q(J)$ ordered by inclusion.  Functional
 monotonicity becomes $J\subseteq J'\Rightarrow Q(J)\subseteq Q(J')$,
-the standard definition of a monotone query~\cite{abiteboul1995foundations};
-positive Datalog satisfies it, and negation may not.  Functional CALM
-generalizes the statement to arbitrary input and
-output orders, whatever formalism expresses the spec.  CRDT state specs have the same functional shape,
+the standard definition of a monotone query~\cite{abiteboul1995foundations}.
+CRDT state specs have the same functional shape,
 with received payloads ordered by inclusion and states by the semilattice
 order~\cite{shapiro2011crdt} (\S\ref{sec:query-instance},
 \S\ref{sec:crdt-instance}).
@@ -1695,8 +1692,8 @@ mapping in detail, adds classical distributed-computing problems
 including consensus, leader election and snapshots, and gives \commitment bases
 for 2PL and MVTO~\cite{hellerstein2026completecalmfull}.
 
-Three kinds of \commitment recur in this literature, each needed by an output
-that settles something the input has not.  An \emph{ordering} \commitment fixes
+Three kinds of \commitment recur in this literature, each settling an output
+that the input has left ambiguous.  An \emph{ordering} \commitment fixes
 an order among concurrent events; a \emph{choice} \commitment selects among
 competing values; a \emph{blocking} \commitment rules out an input before it
 arrives.  A system either makes such a \commitment or leaves the output
@@ -1705,10 +1702,8 @@ unenforced, risking observable inconsistency.
 \subsection{Query monotonicity}
 \label{sec:query-instance}
 
-Several CALM results for deterministic queries share one form: a function can
-be computed without coordination exactly when it is monotone under some input
-order.  Functional CALM states that form at the level of a spec, for any input
-and output orders.  The CALM Theorem of Ameloot et al.\ is stated in a
+Several CALM results for deterministic queries are covered by
+Functional CALM.  The CALM Theorem of Ameloot et al.\ is stated in a
 particular operational model: a query (which is a function) can be evaluated on a network of
 relational transducers without coordination exactly when it is monotone, under
 that model's assumptions about data placement and
