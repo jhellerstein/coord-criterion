@@ -212,12 +212,20 @@ available during partition, and whether invariant confluence differs from CALM
 We put these results on common ground, in a formalism that clarifies the
 literature and offers new results.  Prior CALM results stop at the monotone
 boundary: for a non-monotone program, they say only that coordination is needed
-somewhere, not what it must accomplish or where it belongs.  Few real systems
-are monotone throughout, so that is where developers most need help.  Our
-framework is constructive on both sides of the boundary.  It answers
+somewhere, not what it must accomplish or where it belongs.  
+Few real systems are monotone throughout, so developers need more help on the
+non-monotone side. Our framework is constructive on both sides of the boundary.
+It answers
 questions the literature leaves open: what coordination a spec or
-composition of specs requires, and whether an upstream stage's
-coordination is necessary and sufficient for the stages after it.
+composition of specs requires for consistency, and whether an upstream stage's
+coordination is necessary and sufficient for consistency of the stages after it.
+% Few real systems
+% are monotone throughout, so that is where developers most need help \jmh{Peter: what is? with what?
+% What guarantee do they get?}.  Our
+% framework is constructive on both sides of the boundary.  It answers
+% questions the literature leaves open: what coordination a spec or
+% composition of specs requires, and whether an upstream stage's
+% coordination is necessary and sufficient for the stages after it.
 
 
 
@@ -231,7 +239,7 @@ subsumes. When must a system make a fateful decision?
 We ground the problem in a simple model of \emph{\spectype[s]}, or \emph{specs}
 for short, independent of any language, protocol, or placement. The designer of
 a spec provides a \emph{possibility relation} $P\subseteq I\times O$: a virtual
-table that may be infinite, like a mathematical function. Each row in this table
+table that may be infinite, like a mathematical relation is. Each row in this table
 is a possibility observable from the outside: it pairs the input received so far
 with a permitted output. The design includes the input domain $I$ and output domain $O$,
 with partial orders that help capture the spec's semantics.  On inputs, the order
@@ -257,14 +265,16 @@ Despite its simplicity, our model supports not only application invariants, but 
 \S\ref{sec:hat-instance}).
 
 \paragraph{Consistency and Monotonicity.}
-The model provides clean definitions for the two sides of CALM: Consistency
-and Monotonicity (\S\ref{sec:functional-calm}).  Our Consistency definition is general: a spec's runs
-(sequences of input and output events) are \emph{consistent} when they remain
-\emph{confluent} as input grows: at any input extending all of the runs, they still reach a
-common state.  Applied to different specs,
-this one definition captures classical consistency models, from eventual consistency of replicated data
-through linearizability, serializability and other isolation levels (\S\ref{sec:instances}).
-It also captures consistency of application specs.
+The model provides clean definitions for the two sides of CALM: Consistency and
+Monotonicity (\S\ref{sec:functional-calm}).  Our Consistency definition is
+general: a spec's runs (sequences of input and output events) are
+\emph{consistent} when they remain \emph{confluent} as input grows: at any input
+extending all of the runs, they still reach a common state.  Applied to
+different specs, this one definition captures classical consistency models, from
+eventual consistency of replicated data through linearizability, serializability
+and other isolation levels (\S\ref{sec:instances}). Applied to an application's
+spec, it says that no output emitted is later contradicted,
+whatever input arrives.
 
 A spec with one output per input is a function, and its monotonicity is standard: $i\InputOrd j$
 implies $f(i)\OutputOrd f(j)$.  Nondeterministic specs, such as leader election
@@ -295,14 +305,14 @@ partition.  The Gilbert--Lynch CAP Theorem~\cite{gilbert2002cap} follows directl
 Our criterion identifies exactly the \commitments a spec's
 outputs require, independent of
 how they are implemented. %: via locks, barriers, consensus, etc.
-An implementation is correct when its mechanisms enforce those \commitments.
-In a composition of specs,
-coordination is \emph{tight} when an upstream stage makes every \commitment the
-composition needs (sufficient), and no others
-(necessary).  Guard Tightening shows how to order the upstream's
-output domain to achieve this.  In state-machine replication, for example, the consensus
-log makes every \commitment; the replicated store needs none, so any
-coordination it employs is overhead (\S\ref{sec:composition}).
+An implementation is correct when its mechanisms enforce those \commitments. In
+a composition of specs, coordination is \emph{tight} when an upstream stage
+makes every \commitment the composition needs (sufficient), and no others
+(necessary).  Guard Tightening shows how to order the upstream's output domain
+to achieve this.  In state-machine replication, for example, the consensus log
+makes every \commitment the store needs, and sometimes more
+(\S\ref{sec:composition}); the replicated store needs none, so any coordination
+it employs is overhead.
 
 \paragraph{Contributions.}
 We make contributions in four categories:
@@ -318,7 +328,7 @@ We make contributions in four categories:
 \emph{2. A unified criterion.} For specs with one output per input, Functional
         CALM shows that the runs are consistent exactly when the spec is monotone. For nondeterministic specs,
         we prove Complete CALM: Consistency As Lifted Monotonicity. Complete CAP is a corollary:
-        the CAP tradeoff holds only under failure of Lifted Monotonicity.
+        the CAP tradeoff holds only for specs that are not lifted monotone.
 
 \noindent
 \emph{3. Constructive results for coordination.} We define \commitments, the
@@ -723,13 +733,15 @@ common \indesc of their current inputs, some state is reachable by every run
 and contradicts none of their outputs.  Consistency is a safety property of the
 spec's runs: it describes no protocol and guarantees no delivery or termination.
 
-Our definition is strict: consistency has to hold after every output.  An inconsistent
-output, once emitted, could influence the environment, which in turn could generate
-inputs based on that output, leading to unintended consequences.  This is what
-Lamport calls ``anomalous behavior''~\cite{lamport1978time}, and our
-definitions forbid it.  Nonetheless, output orders align our view with the ``eventual
+Our definition is strict: consistency has to hold after every output. An output,
+once emitted, can be observed and acted on, even through channels the system
+does not see, as in Lamport's ``anomalous behavior''~\cite{lamport1978time}.
+Consistency rules out outputs that a later output contradicts. A system avoids
+them by emitting an output only once it is legal, applying a \commitment first
+when it is not. Despite this strictness, output orders align our view with the ``eventual
 consistency'' literature: outputs that can only \outrelbase each other, as in
-CRDTs, always leave runs consistent by our definition (\S\ref{sec:crdt-instance}).
+CRDTs, always leave runs consistent by our definition
+(\S\ref{sec:crdt-instance}).
 
 The election shows the whole arc.  Input narrows the
 possibilities, and an output that everything remaining builds on is legal and
@@ -761,6 +773,7 @@ Since events never add rows, confluence can be checked statically, as a
 property of remainder tables:
 
 \begin{proposition}[Survivor test]
+  \jmh{Peter: I don't like this name. In fact need to justify all the names.}
 \label{prop:confluence}
 Runs ending at states $(i_r,R_r)$, $r=1,\ldots,k$, are confluent at a common
 \indesc $j$ of their current inputs if and only if some row $(j,u)$ is in every
@@ -773,7 +786,8 @@ With the survivor test, consistency comes down to legality. An output that is
 not legal needs a \commitment, which removes a row $(k,y)$ that another run may
 keep; the two runs then share no row at $k$ and cannot be reconciled.
 
-\begin{lemma}[Consistency and legality]
+\begin{lemma}[Confluence and legality]
+  \jmh{Peter: this is a bad name.}
 \label{lem:confluence-legality}
 The runs of an \spectype are consistent if and only if every output any run emits
 is legal when emitted, that is, if no output event applies a \commitment.
@@ -1058,6 +1072,8 @@ if every output at every state reachable without \commitment is legal.
 
 \proofinfull
 
+\jmh{Peter points out this feels cyclic/tautological.}
+
 \begin{theorem}[Complete CALM]
 \label{thm:complete-calm}
 The runs of an \spectype are consistent if and only if the spec satisfies
@@ -1292,7 +1308,7 @@ a \commitment event precedes an output event, the output event has less left to
 remove.
 
 A \emph{system} consists of an I/O spec, a \emph{\commitment basis} $\mathcal B$ (the \commitments it may apply, such
-as the 2PL \commitments below) and a
+as the 2PL \commitments below) \jmh{better fw ref} and a
 possibly nondeterministic \emph{strategy} per participant that picks its next output,
 \commitment, or send event, applying only
 \commitments from $\mathcal B$.  The full paper gives these definitions formally.
@@ -1344,7 +1360,7 @@ which specifications are subject to the CAP
 conjecture, and which are not?
 
 To pose the question, we separate the outputs that participants emit from
-the conclusions an observer may draw by combining them.  The spec permits
+the conclusions an observer may draw by combining them. \jmh{Peter: separate by combining? reword.}  The spec permits
 an observer's combined conclusions, but no participant emits them, and availability does not
 need them.
 
@@ -1445,6 +1461,7 @@ therefore continue to one state at $j$, which is Partition Consistency.
 
 For $E=P$, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no \commitment. \Commitments and availability can still coexist when each \commitment is made by a single participant, as we see next.
 
+\jmh{Peter wonders if this should be earlier to justify the explicit relation?}
 We return to the election of Section~\ref{sec:election-story}, but shift focus to the spec
 for the voters, which the registrar observes.  Each
 voter's ballot is a row of $E$, and the sets of ballots the registrar may
@@ -1457,13 +1474,13 @@ full paper formalizes this placement as a \emph{deployment}~\cite{hellerstein202
 
 A partition does not change the intrinsic \commitments a spec needs; it
 prevents separated participants from jointly enforcing them through
-coordination.  When Lifted Monotonicity for $E$ fails, some output of
+coordination.  When $E$ is not lifted monotone, some output of
 $E$ waits for another side, sacrificing Availability, or is emitted
 anyway, sacrificing Partition Consistency.
 
 \paragraph{Gilbert and Lynch.}
-Gilbert and Lynch's theorem is a case of Complete CAP in which Lifted
-Monotonicity for $E$ fails.  We show the failure for the register example, then
+Gilbert and Lynch's theorem is a case of Complete CAP in which $E$ is not lifted
+monotone.  We show that the register example is not lifted monotone, then
 extend the conclusion from the canonical system to every system.  Linearizability
 respects real-time order~\cite{herlihy1990linearizability}, so, unlike the
 overlapping requests above, suppose the write finishes before the read begins.  Every linearization then puts the write
@@ -1489,7 +1506,7 @@ then the spec escapes CAP for $E$.
 % its own output, so no row at $j$ is kept by all.
 % \fullproof
 % \end{proof}
-Intuitively, when Lifted Monotonicity for $E$ fails, inconsistent rows of $E$
+Intuitively, when $E$ is not lifted monotone, inconsistent rows of $E$
 can sit on opposite sides of a partition:
 availability lets each side emit its row's output, and no later state can
 reconcile them.
@@ -1584,6 +1601,7 @@ and the Survivor test gives confluence.  \fullproof
 
 Conversely, by Lemma~\ref{lem:composition}:
 
+\jmh{Peter observes htat this is the complement of Prop 4, and it's confusing if we don't say so.}
 \begin{corollary}[Upstream \commitments]
 \label{cor:upstream-commitments}
 If $\Spec_1$ is a sufficient guard for $\Spec_2$ and the composite
@@ -1612,6 +1630,8 @@ unnecessary \commitment: whenever rows $(i,m)$ and $(k,x)$
 of $P_1$ with $i\InputOrd k$ are not confluent at $k$ in $P_1$, some rows
 $(i,o)$ and $(k,y)$ of $P_2\circ P_1$, with $o\in P_2(m)$ and $y\in P_2(x)$,
 are not confluent at $k$ in $P_2\circ P_1$.
+
+\jmh{Peter asks: is this decidable?}
 
 $\Spec_1$ is a \emph{tight guard} for $\Spec_2$ when it is both a
 sufficient and a necessary guard; the pipeline has \emph{tight} coordination.
@@ -1680,6 +1700,8 @@ mapping in detail, adds classical distributed-computing problems
 including consensus, leader election and snapshots, and gives \commitment bases
 for 2PL and MVTO~\cite{hellerstein2026completecalmfull}.
 
+\jmh{Peter liked the 3 patterns.}
+
 \subsection{Query monotonicity}
 \label{sec:query-instance}
 
@@ -1704,6 +1726,7 @@ operations~\cite{li2025coordinationfree}. In our terms, they study the case of s
 inclusion and arbitrary partially ordered outputs, in an operational model of
 replicated objects.
 
+\jmh{Peter says this is an outlier in terms of not explaining how.}
 Baccaert and Ketsman consider nondeterministic specs in a
 CALM context, including leader election~\cite{baccaert2023dcbq,baccaert2026spectrum}, which chooses one candidate among competing ones.
 They keep the relational transducer setting, with a small extension that models
@@ -1784,7 +1807,7 @@ Lost Update, such as snapshot isolation, repeatable read, and serializability, $
 \end{theorem}
 \proofinfull
 
-At levels that proscribe Lost Update, Lifted Monotonicity for $E$ fails on two
+At levels that proscribe Lost Update, $E$ is not lifted monotone, as witnessed by two
 transactions on different sides of a partition that each read the initial
 version of an item and then write it.  Each side can
 answer its read only with that version, since neither has received the
