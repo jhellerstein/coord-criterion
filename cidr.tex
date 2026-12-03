@@ -564,7 +564,7 @@ once emitted they may have been observed and cannot be retracted.  Emitting $\bo
 since every output still possible builds on it; emitting $a$ there would not
 be, since $b$ is still possible.
 
-\begin{definition}[Legal output]
+\begin{definition}[Current output, legal output]
 \label{def:exposable}
 At a state $(i,R)$, the \emph{current output} is the unique output $o$ at the
 current input.  It is \emph{legal} when every output in the upper fiber \outrel
@@ -706,15 +706,15 @@ rows $(ab\novote,\bot)$ and $(aba,a)$ are therefore inconsistent under the
 equality order, so a run that emits $\bot$ at $ab\novote$ must apply the canonical
 \commitment $x_\bot$.
 
-Runs follow the same pattern of definitions as rows, and a spec is consistent when all of its runs are:
+Runs follow the same pattern of definitions as rows:
 
 \begin{definition}[Confluence at an input, consistency of a spec]
 \label{def:consistency}
 Finitely many runs, ending at states $(i_1,R_1),\ldots,(i_k,R_k)$, are
 \emph{confluent at} $j$, a common \indesc of their current inputs, when each
-can be continued to one common state at input $j$.  The runs of an \spectype
-are \emph{consistent} when every finite set of them is confluent at every
-common \indesc of their current inputs.
+can be continued to one common state at input $j$.  An \spectype is
+\emph{consistent}, and we say its runs are consistent, when every finite set of
+its runs is confluent at every common \indesc of their current inputs.
 \end{definition}
 
 Consistency ensures that runs never diverge irreparably: there is no
@@ -773,10 +773,10 @@ With the survivor test, consistency comes down to legality. An output that is
 not legal needs a \commitment, which removes a row $(k,y)$ that another run may
 keep; the two runs then share no row at $k$ and cannot be reconciled.
 
-\begin{lemma}[Confluence and legality]
+\begin{lemma}[Consistency and legality]
 \label{lem:confluence-legality}
-The runs of an \spectype are consistent if and only if no output event of any
-run applies a \commitment.
+The runs of an \spectype are consistent if and only if every output any run emits
+is legal when emitted, that is, if no output event applies a \commitment.
 \end{lemma}
 \proofinfull
 
@@ -885,15 +885,15 @@ serial schedules, to which executions correspond via equivalence (\S\ref{sec:hat
       $\{\texttt{s}\}$ & \sh{$\{\texttt{s}{\to}\texttt{s1},\ \texttt{s}{\to}\texttt{h},\ \texttt{s}{\to}\texttt{h}{\to}\texttt{s2}\}$} \\
       \bottomrule
     \end{tabular*}\par\smallskip
-    {\footnotesize each removed row is \outrelpast by a remaining one: an output
-    subsumption}
+    {\footnotesize each removed row is \outrelpast by a remaining one, so it is
+    subsumed}
   \end{minipage}
   \caption{Two specs with several rows at one input, each after one output
   event.  (f) Serial orders of two concurrent transactions, under the equality
   order.  (g) Route sets at input $\{\texttt{s}\}$, from source \texttt{s} to a service on \texttt{s1} and
   \texttt{s2}, ordered by inclusion; \texttt{s} reaches \texttt{s1} directly and
   \texttt{s2} through hop \texttt{h}.  Legend as in Figure~\ref{fig:election-frames};
-  here gray alone marks output subsumption.}
+  here gray alone marks subsumed rows.}
   \label{fig:ambiguity-frames}
 \end{figure}
 
@@ -1022,7 +1022,7 @@ some output $u\in R(k)$ \outrel both $y$ and $o$, the row $(k,u)$ is kept, and
 a later output $u$ reports everything $y$ would have.  We separate the removed
 rows accordingly.
 
-\begin{definition}[Output subsumption, nondeterministic legality]
+\begin{definition}[Subsumed and excluded rows, legality]
 \label{def:subsumed-excluded}
 At a state $(i,R)$ with $o\in R(i)$, let $(k,y)\in R$ be a row with
 $o\not\OutputOrd y$.  It is \emph{subsumed} when some $u\in R(k)$ \outrel both $y$ and $o$, and \emph{excluded} otherwise; $\Subsumed_o$
@@ -1473,10 +1473,10 @@ answer $v_0$.  These two rows are not confluent at the input with both
 requests, so the spec does not satisfy Lifted Monotonicity for them.  Their theorem concerns
 every system, not only the canonical one, so it needs one more step.
 
-\begin{corollary}
+\begin{corollary}[CAP depends on the spec]
 \label{cor:complete-cap-any-system}
 If some system for a spec has Availability for $E$ and Partition Consistency,
-then so does the spec's canonical system for $E$.
+then the spec escapes CAP for $E$.
 \end{corollary}
 
 % \begin{proof}[Proof sketch]
@@ -1533,7 +1533,7 @@ its inputs, and we say that $\Spec_1$ \emph{guards} $\Spec_2$.  In the replicate
 KVS, $\Spec_1$ orders the proposed commands into a log, and $\Spec_2$
 executes the log and outputs the responses.
 
-\begin{lemma}[Composition]
+\begin{lemma}[Monotone composition]
 \label{lem:composition}
 If $\Spec_1$ and $\Spec_2$ satisfy Lifted Monotonicity, then so does the
 \spectype with table $P_2\circ P_1$.
@@ -1562,7 +1562,7 @@ By the No-\commitment test, $\Spec_1$ is a sufficient guard for $\Spec_2$
 exactly when $\Spec_2|_{\Spec_1}$ satisfies Lifted Monotonicity.
 \end{proposition}
 
-\begin{theorem}[Sufficient guards]
+\begin{theorem}[Pipelines with sufficient guards]
 \label{thm:sufficient-guards}
 Let $\Spec_1$ be a sufficient guard for $\Spec_2$, and fix any system for
 $\Spec_1$.  Then
