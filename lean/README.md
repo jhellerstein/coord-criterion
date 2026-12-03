@@ -392,12 +392,12 @@ File `Paper/S4_5_CompleteCAP.lean`; paper source `paper/distributed.tex`.
 | `«sec:complete-cap/canonical-system-commitment-free»` | theorem | "For `E=P`, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no commitment." Lean: |
 | `«sec:complete-cap/A-eq-S-no-commitment»` | theorem | Supporting operational lemma for the full-availability case. |
 | `«sec:complete-cap/local-row-removal-necessary»` | theorem | Supporting example for the voters' remark in the election-voters example after Theorem `thm:complete-cap` (not quoted): |
-| `«sec:complete-cap/lm-for-A-fails»` | theorem | "When Lifted Monotonicity for `E` fails, some output of `E` waits for another side, sacrificing Availability, or is emitted anyway, sacrificing Partition Con… |
+| `«sec:complete-cap/lm-for-A-fails»` | theorem | "When `E` is not lifted monotone, some output of `E` instead waits for another side, sacrificing Availability, or is emitted anyway, sacrificing Partition Co… |
 | `«sec:complete-cap/deterministic-strategies»` | theorem | Precise reading (not a claim of the paper): |
 | `«sec:complete-cap/gl-register»` | theorem | "Linearizability respects real-time order: |
 | `«sec:complete-cap/gl-no-system»` | theorem | "By Corollary `cor:complete-cap-any-system`, no system can keep both outputs available and stay consistent across a partition, which is Gilbert and Lynch's t… |
 | `«sec:complete-cap/gl-two-row-forced»` | theorem | "Two differences from Gilbert and Lynch's setting do not affect the conclusion. |
-| `«sec:complete-cap/gilbert-lynch»` | theorem | "Gilbert and Lynch's theorem is a case of Complete CAP in which Lifted Monotonicity for `E` fails. |
+| `«sec:complete-cap/gilbert-lynch»` | theorem | "Gilbert and Lynch's theorem is a case of Complete CAP in which `E` is not lifted monotone. |
 | `«sec:complete-cap/gl-realized»` | theorem | "We also put the real-time order of the write and the read in the input, while their model takes it from the execution; the theorem holds in their model as w… |
 | `«sec:complete-cap/response-form»` | theorem | Appendix `app:cap-response` (pointed to from the body's "the theorem holds in their model as well") also extends Complete CAP to systems that choose their re… |
 | `«sec:complete-cap/gl-async»` | theorem | "the theorem holds in their model as well (Appendix `app:cap-response`)": |

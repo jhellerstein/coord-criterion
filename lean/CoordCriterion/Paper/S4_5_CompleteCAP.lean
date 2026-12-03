@@ -325,8 +325,8 @@ theorem «sec:complete-cap/canonical-system-canonical» (sp : Spec I O) (D : Typ
 
 /-! ### Definition `def:lm-for-A` (Lifted Monotonicity for `E`) -/
 
-/-- **Def. `def:lm-for-A` (Lifted Monotonicity for `E`).**  "`P` satisfies
-Lifted Monotonicity for `E` when every finite set of rows of `E` with a common
+/-- **Def. `def:lm-for-A` (Lifted Monotonicity for `E`).**  "`P` satisfies Lifted Monotonicity for `E`, and we say `E` is *lifted monotone*,
+when every finite set of rows of `E` with a common
 input extension `j` has a common output extension in `P(j)`."  Lean: `ConsistentOn sp E`
 (the library name predates the paper's term); finite sets are lists. -/
 abbrev «def:lm-for-A» (sp : Spec I O) (E : Table I O) : Prop := ConsistentOn sp E
@@ -478,8 +478,7 @@ theorem «sec:complete-cap/local-row-removal-necessary» :
     exact ⟨lcSpec_consistentOn, hn, ⟨outState _ _ ho, canonical_support _ _ ho⟩,
       fun ⟨_, hs⟩ => hn (eps_step_iff.1 hs).2.1⟩
 
-/-- "When Lifted Monotonicity for `E` fails, some output of `E` waits for
-another side, sacrificing Availability, or is emitted anyway, sacrificing
+/-- "When `E` is not lifted monotone, some output of `E` instead waits for another side, sacrificing Availability, or is emitted anyway, sacrificing
 Partition Consistency." -/
 theorem «sec:complete-cap/lm-for-A-fails» (E : Table I O) (hES : ∀ i o, E i o → sp.P i o)
     (hno : ¬ ConsistentOn sp E) (Sys : System sp D) :
@@ -560,8 +559,8 @@ theorem «sec:complete-cap/gl-two-row-forced» (Sys : System sp D)
     ∃ u, sp.P j u ∧ o₁ ≼ u ∧ o₂ ≼ u :=
   cap_two_step_forced Sys hA hC h₁ h₂ hj₁ hj₂
 
-/-- "Gilbert and Lynch's theorem is a case of Complete CAP in which Lifted
-Monotonicity for `E` fails.  We show the failure for the register example,
+/-- "Gilbert and Lynch's theorem is a case of Complete CAP in which `E` is not
+lifted monotone.  We show that the register example is not lifted monotone,
 then extend the conclusion from the canonical system to every system." …
 "Their theorem
 concerns every system, not only the canonical one, so it needs one more
