@@ -91,6 +91,8 @@ $(BUILD)/%.pdf: $(BUILD)/%.tex references.bib $(CLASS)
 # precompiled bibliography (arXiv does not run BibTeX), and the class files.
 # The bundle is test-compiled before it is packed.
 arxiv: $(MAIN_IN) | $(BUILD)
+	@for f in main.bbl main.aux; do if [ -e $$f ]; then \
+	  echo "stale $$f in repo root; delete it and rerun" >&2; exit 1; fi; done
 	@rm -rf $(BUILD)/arxiv $(BUILD)/arxiv-tmp $(BUILD)/arxiv.tar.gz
 	@mkdir -p $(BUILD)/arxiv/paper $(BUILD)/arxiv-tmp
 	@$(call texc,main.tex,$(BUILD)/arxiv-tmp,$(KEEP))
