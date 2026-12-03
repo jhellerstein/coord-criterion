@@ -1711,24 +1711,24 @@ replicated objects.
 
 Baccaert and Ketsman consider nondeterministic specs in a
 CALM context, including leader election~\cite{baccaert2023dcbq,baccaert2026spectrum}, which needs a choice \commitment.
-They keep the relational transducer setting, with a small extension that models
-explicitly where input facts are placed.  Their aims differ from ours: they ask
+They keep the relational transducer setting, with an extension that models
+explicitly where input facts are placed.  Their aims complement ours: they ask
 what shared system knowledge, such as identifiers or the list of all
-participants, lets a network compute, while we ask when a spec requires a
+participants, lets a network compute; we ask when a spec requires a
 \commitment.  The full paper shows how to map their notion of ``behaviors'' into
-our input orders, translating their characterization into our
+our input orders, capturing their characterization in our
 formalism~\cite{hellerstein2026completecalmfull}.
 
 \subsection{CRDTs and monotone queries}
 \label{sec:crdt-instance}
 
 
-A CRDT uses join semilattices to guarantee that replicas that have received
+CRDTs use join semilattices to ensure that replicas that have received
 the same updates converge to the same state.  That guarantee, Strong Eventual
-Consistency, says nothing about what a client observes when it queries a
-replica that has not yet received every update.  Such a query risks Lamport's anomalous behavior
+Consistency, does not protect client observations prior to quiescence,
+which risk Lamport's anomalous behavior
 (\S\ref{sec:functional-specifications}).  Laddad et al.\ proposed
-monotonicity as the right test for safe observation from CRDT
+monotonicity as the right safety test for queries over CRDT
 state~\cite{laddad2022keep}.  Functional CALM makes the proposed test precise.
 
 The client-visible spec is a composition (\S\ref{sec:composition}).  A semilattice
