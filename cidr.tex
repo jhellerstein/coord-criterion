@@ -763,17 +763,16 @@ output \outrel each $o_r$.
 Since events never add rows, confluence can be checked statically, as a
 property of remainder tables:
 
-\begin{proposition}[Survivor test]
-  \jmh{Peter: I don't like this name. In fact need to justify all the names.}
+\begin{proposition}[Common survivor test]
+
 \label{prop:confluence}
 Runs ending at states $(i_r,R_r)$, $r=1,\ldots,k$, are confluent at a common
-\indesc $j$ of their current inputs if and only if some row $(j,u)$ is in every
-$R_r$.  For any such $u$, $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$
+\indesc $j$ of their current inputs if and only if some row $(j,u)$ survives in every $R_r$.  For any such $u$, $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$
 brings every run to the same state,
 $\bigl(j,\ P[\mathrm{in}\InputGe j,\ \mathrm{out}\OutputGe u]\bigr)$.
 \end{proposition}
 
-With the survivor test, consistency comes down to legality. An output that is
+With the common survivor test, consistency comes down to legality. An output that is
 not legal needs a \commitment, which removes a row $(k,y)$ that another run may
 keep; the two runs then share no row at $k$ and cannot be reconciled.
 
@@ -1040,16 +1039,13 @@ The two specs of Figure~\ref{fig:ambiguity-frames} fall on opposite sides of thi
 \label{sec:complete-calm-theorem}
 
 Moving from functions to nondeterministic specs changes only which rows
-removed by an output event count as a \commitment: those in $\Excluded_o$, but
-not those in $\Subsumed_o$ (\S\ref{sec:lifted-output-events}).  The rest of the
-framework carries over.  States, input events, runs, and consistency are defined as in \S\ref{sec:framework-brief}; the
-rows-remaining lemma (Lemma~\ref{lem:run-residual}), the Survivor test
-(Proposition~\ref{prop:confluence}), and Lemma~\ref{lem:confluence-legality},
-with legality as in Definition~\ref{def:subsumed-excluded}, hold as stated, since
-they depend on output events only through Equation~\ref{eq:output-action}.
-By Lemma~\ref{lem:confluence-legality}, the runs are consistent exactly when
-every output they emit is legal, so the question is when every output is legal
-at every state a run can reach.
+removed by an output event count as a \commitment: those in $\Excluded_o$, not
+those in $\Subsumed_o$.  The rest carries over, including
+Lemma~\ref{lem:run-residual}, the common survivor test, and
+Lemma~\ref{lem:confluence-legality}, which depend on output events only through
+Equation~\ref{eq:output-action}.  So the runs are consistent exactly when every
+output they emit is legal, and the question is when every output is legal at
+every state a run can reach.
 
 \begin{proposition}[No-\commitment test]
 \label{prop:exposure-boundary}
@@ -1059,7 +1055,10 @@ if every output at every state reachable without \commitment is legal.
 
 \proofinfull
 
-\jmh{Peter points out this feels cyclic/tautological.}
+The no-\commitment test is the bridge between the two sides of CALM: legality
+at every reachable state is a property of runs, while Lifted Monotonicity is a
+property of the table alone.
+
 
 \begin{theorem}[Complete CALM]
 \label{thm:complete-calm}
@@ -1295,7 +1294,7 @@ a \commitment event precedes an output event, the output event has less left to
 remove.
 
 A \emph{system} consists of an I/O spec, a \emph{\commitment basis} $\mathcal B$ (the \commitments it may apply, such
-as the 2PL \commitments below) \jmh{better fw ref} and a
+as the 2PL \commitments of Figure~\ref{fig:cc-commitments}) and a
 possibly nondeterministic \emph{strategy} per participant that picks its next output,
 \commitment, or send event, applying only
 \commitments from $\mathcal B$.  The full paper gives these definitions formally.
@@ -1342,7 +1341,7 @@ Complete CAP addresses the conjecture more broadly:
 which specifications are subject to the CAP
 conjecture, and which are not?
 
-To pose the question, we separate two kinds of output: explicit outputs that participants actually emit,
+To pose the question, we separate two kinds of output: explicit outputs that participants may actually emit,
 and implicit conclusions an observer may draw by combining explicit outputs.
 The spec models both to capture consistency, but availability requires producing only explicit outputs.
 
@@ -1443,7 +1442,7 @@ therefore continue to one state at $j$, which is Partition Consistency.
 
 For $E=P$, a spec escapes CAP exactly when Lifted Monotonicity holds; the canonical system then needs no \commitment. \Commitments and availability can still coexist when each \commitment is made by a single participant, as we see next.
 
-\jmh{Peter wonders if this should be earlier to justify the explicit relation?}
+
 We return to the election of Section~\ref{sec:election-story}, but shift focus to the spec
 for the voters, which the registrar observes.  Each
 voter's ballot is a row of $E$, and the sets of ballots the registrar may
@@ -1561,6 +1560,16 @@ By the No-\commitment test, $\Spec_1$ is a sufficient guard for $\Spec_2$
 exactly when $\Spec_2|_{\Spec_1}$ satisfies Lifted Monotonicity.
 \end{proposition}
 
+If the composite still needs a \commitment, it falls on the upstream, by
+Lemma~\ref{lem:composition}:
+
+\begin{corollary}[Upstream \commitments]
+\label{cor:upstream-commitments}
+If $\Spec_1$ is a sufficient guard for $\Spec_2$ and the composite
+$P_2\circ P_1$ is not lifted monotone, some output of $\Spec_1$ needs a
+\commitment.
+\end{corollary}
+
 \begin{theorem}[Pipelines with sufficient guards]
 \label{thm:sufficient-guards}
 Let $\Spec_1$ be a sufficient guard for $\Spec_2$, and fix any system for
@@ -1578,18 +1587,8 @@ form a run of $P_2\circ P_1$.  If runs of $\Spec_1$ can meet at a row
 $(j,m)$, Lifted Monotonicity of $\Spec_2|_{\Spec_1}$
 (Proposition~\ref{prop:guard-test}) gives an answer $u\in P_2(m)$ that
 \outrel every answer emitted so far, so $(j,u)$ survives in every pipeline run
-and the Survivor test gives confluence.  \fullproof
+and the common survivor test gives confluence.  \fullproof
 \end{proof}
-
-Conversely, by Lemma~\ref{lem:composition}:
-
-\jmh{Peter observes htat this is the complement of Prop 4, and it's confusing if we don't say so.}
-\begin{corollary}[Upstream \commitments]
-\label{cor:upstream-commitments}
-If $\Spec_1$ is a sufficient guard for $\Spec_2$ and the composite
-$P_2\circ P_1$ is not lifted monotone, some output of $\Spec_1$ needs a
-\commitment.
-\end{corollary}
 
 This answers the opening puzzle.  The KVS restricted to log outputs needs no
 \commitment, so locks in the KVS would be pure overhead, and the pipeline is
@@ -1613,7 +1612,7 @@ of $P_1$ with $i\InputOrd k$ are not confluent at $k$ in $P_1$, some rows
 $(i,o)$ and $(k,y)$ of $P_2\circ P_1$, with $o\in P_2(m)$ and $y\in P_2(x)$,
 are not confluent at $k$ in $P_2\circ P_1$.
 
-\jmh{Peter asks: is this decidable?}
+
 
 $\Spec_1$ is a \emph{tight guard} for $\Spec_2$ when it is both a
 sufficient and a necessary guard; the pipeline has \emph{tight} coordination.
@@ -1709,16 +1708,16 @@ operations~\cite{li2025coordinationfree}. In our terms, they study the case of s
 inclusion and arbitrary partially ordered outputs, in an operational model of
 replicated objects.
 
-\jmh{Peter says this is an outlier in terms of not explaining how.}
+
 Baccaert and Ketsman consider nondeterministic specs in a
 CALM context, including leader election~\cite{baccaert2023dcbq,baccaert2026spectrum}, which needs a choice \commitment.
 They keep the relational transducer setting, with a small extension that models
 explicitly where input facts are placed.  Their aims differ from ours: they ask
 what shared system knowledge, such as identifiers or the list of all
 participants, lets a network compute, while we ask when a spec requires a
-\commitment.  Their characterization holds in our
-formalism.  The full paper draws more careful distinctions between their model
-and ours~\cite{hellerstein2026completecalmfull}.
+\commitment.  The full paper shows how to map their notion of ``behaviors'' into
+our input orders, translating their characterization into our
+formalism~\cite{hellerstein2026completecalmfull}.
 
 \subsection{CRDTs and monotone queries}
 \label{sec:crdt-instance}
