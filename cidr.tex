@@ -1526,8 +1526,7 @@ in which the output domain of $\Spec_1$ is the input domain of $\Spec_2$.  Their
 \end{split}
   \label{eq:spec-composition}
 \end{equation}
-where $\pi$ and $\Join$ are relational projection and equijoin.  We run the two specs as a pipeline: $\Spec_2$ takes the outputs of $\Spec_1$ as
-its inputs, and we say that $\Spec_1$ \emph{guards} $\Spec_2$.  In the replicated
+where $\pi$ and $\Join$ are relational projection and equijoin.  We run the two specs as a pipeline: the \emph{upstream} stage $\Spec_1$ feeds its outputs to the \emph{downstream} stage $\Spec_2$, and we say that $\Spec_1$ \emph{guards} $\Spec_2$.  In the replicated
 KVS, $\Spec_1$ orders the proposed commands into a log, and $\Spec_2$
 executes the log and outputs the responses.
 
@@ -1544,12 +1543,12 @@ By associativity the lemma extends to finite pipelines.
 \subsection{Tight Coordination}
 \label{sec:tight-coordination}
 
-Write $\Spec_2|_{\Spec_1}$ for $\Spec_2$ restricted to the outputs of
-$\Spec_1$.
+Write $\Spec_2|_{\Spec_1}$ for the downstream stage restricted to the upstream's
+outputs.
 
 \begin{definition}[Sufficient guard]
 \label{def:sufficient-guard}
-$\Spec_1$ is a \emph{sufficient guard} for $\Spec_2$ when
+$\Spec_1$ is a \emph{sufficient guard} for $\Spec_2$ when the restricted downstream
 $\Spec_2|_{\Spec_1}$ needs no \commitment: every output at every state it
 reaches without \commitment is legal.
 \end{definition}
@@ -1566,25 +1565,24 @@ Lemma~\ref{lem:composition}:
 \begin{corollary}[Upstream \commitments]
 \label{cor:upstream-commitments}
 If $\Spec_1$ is a sufficient guard for $\Spec_2$ and the composite
-$P_2\circ P_1$ is not lifted monotone, some output of $\Spec_1$ needs a
-\commitment.
+$P_2\circ P_1$ is not lifted monotone, some output of the upstream $\Spec_1$
+needs a \commitment.
 \end{corollary}
 
 \begin{theorem}[Pipelines with sufficient guards]
 \label{thm:sufficient-guards}
-Let $\Spec_1$ be a sufficient guard for $\Spec_2$, and fix any system for
-$\Spec_1$.  Then
-$\Spec_2|_{\Spec_1}$ answers each of its outputs without \commitment, and the
-pipeline's runs are consistent whenever the system's are.
+Let $\Spec_1$ be a sufficient guard for $\Spec_2$, and fix any system for the
+upstream $\Spec_1$.  Then the restricted downstream $\Spec_2|_{\Spec_1}$ answers
+each of its outputs without \commitment, and the pipeline's runs are consistent
+whenever the upstream system's are.
 \end{theorem}
 \begin{proof}[Proof sketch]
-Each output event of $\Spec_1$ keeps only rows above its output, so the
-outputs of a run of $\Spec_1$ form a chain \mbox{$m_1\preceq_M m_2\preceq_M\cdots$}.
-This is a growing input for $\Spec_2|_{\Spec_1}$, which answers each $m_r$
-with a legal output.  Each row $(i,m)$ kept by the run of $\Spec_1$ joins with a
+Each output event of the upstream keeps only rows above its output, so the
+outputs of an upstream run form a chain \mbox{$m_1\preceq_M m_2\preceq_M\cdots$}.
+This is a growing input for the downstream $\Spec_2|_{\Spec_1}$, which answers each $m_r$
+with a legal output.  Each row $(i,m)$ kept by the upstream run joins with a
 row $(m,o)$ of $P_2$ to give a row $(i,o)$ of $P_2\circ P_1$, and these rows
-form a run of $P_2\circ P_1$.  If runs of $\Spec_1$ can meet at a row
-$(j,m)$, Lifted Monotonicity of $\Spec_2|_{\Spec_1}$
+form a run of $P_2\circ P_1$.  If upstream runs can meet at a row $(j,m)$, Lifted Monotonicity of $\Spec_2|_{\Spec_1}$
 (Proposition~\ref{prop:guard-test}) gives an answer $u\in P_2(m)$ that
 \outrel every answer emitted so far, so $(j,u)$ survives in every pipeline run
 and the common survivor test gives confluence.  \fullproof
@@ -1611,8 +1609,6 @@ unnecessary \commitment: whenever rows $(i,m)$ and $(k,x)$
 of $P_1$ with $i\InputOrd k$ are not confluent at $k$ in $P_1$, some rows
 $(i,o)$ and $(k,y)$ of $P_2\circ P_1$, with $o\in P_2(m)$ and $y\in P_2(x)$,
 are not confluent at $k$ in $P_2\circ P_1$.
-
-
 
 $\Spec_1$ is a \emph{tight guard} for $\Spec_2$ when it is both a
 sufficient and a necessary guard; the pipeline has \emph{tight} coordination.
@@ -1733,7 +1729,7 @@ state~\cite{laddad2022keep}.  Our composition results (\S\ref{sec:composition})
 make the proposed test precise.
 
 The client-visible spec composes an upstream semilattice
-stage $s$ and a downstream monotone query $q$. The upstream takes the set of updates
+stage $s$ and a downstream query $q$. The upstream takes the set of updates
 a replica has received, ordered by
 inclusion, to their join in the semilattice; it guards the downstream client query on that state.
 The semilattice stage is monotone by
