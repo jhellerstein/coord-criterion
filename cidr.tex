@@ -1043,9 +1043,9 @@ removed by an output event count as a \commitment: those in $\Excluded_o$, not
 those in $\Subsumed_o$.  The rest carries over, including
 Lemma~\ref{lem:run-residual}, the common survivor test, and
 Lemma~\ref{lem:confluence-legality}, which depend on output events only through
-Equation~\ref{eq:output-action}.  So the runs are consistent exactly when every
-output they emit is legal, and the question is when every output is legal at
-every state a run can reach.
+Equation~\ref{eq:output-action}.  By Lemma~\ref{lem:confluence-legality}, the runs are consistent exactly when every
+output they emit is legal, so the question is when every output is legal at
+every reachable state.
 
 \begin{proposition}[No-\commitment test]
 \label{prop:exposure-boundary}
@@ -1085,7 +1085,7 @@ that fiber is not directed.
 Together with Proposition~\ref{prop:common-expansion-form}, Complete CALM
 links consistency of runs to consistency of rows: a spec's runs are consistent
 exactly when every finite set of its rows is row-consistent.  So we can check consistency
-on the table without assessing runs, and pairs of rows suffice.
+on the table directly, and pairs of rows suffice.
 
 % ======================================================================
 \section{Distributed Execution}
@@ -1343,7 +1343,7 @@ conjecture, and which are not?
 
 To pose the question, we separate two kinds of output: explicit outputs that participants may actually emit,
 and implicit conclusions an observer may draw by combining explicit outputs.
-The spec models both to capture consistency, but availability requires producing only explicit outputs.
+Availability only requires producing explicit outputs; implicit outputs are included in the spec to capture consistency.
 
 \begin{definition}[Explicit relation]
 \label{def:explicit-relation}
@@ -1560,7 +1560,7 @@ By the No-\commitment test, $\Spec_1$ is a sufficient guard for $\Spec_2$
 exactly when $\Spec_2|_{\Spec_1}$ satisfies Lifted Monotonicity.
 \end{proposition}
 
-If the composite still needs a \commitment, it falls on the upstream, by
+If the composite still needs a \commitment, it happens in the upstream, by
 Lemma~\ref{lem:composition}:
 
 \begin{corollary}[Upstream \commitments]
@@ -1729,12 +1729,14 @@ Consistency, does not protect client observations prior to quiescence,
 which risk Lamport's anomalous behavior
 (\S\ref{sec:functional-specifications}).  Laddad et al.\ proposed
 monotonicity as the right safety test for queries over CRDT
-state~\cite{laddad2022keep}.  Functional CALM makes the proposed test precise.
+state~\cite{laddad2022keep}.  Our composition results (\S\ref{sec:composition})
+make the proposed test precise.
 
-The client-visible spec is a composition (\S\ref{sec:composition}).  A semilattice
-stage $s$ takes the set of updates a replica has received, ordered by
-inclusion, to their join in the semilattice; it guards a query stage $q$ that
-answers a client's query on that state.  The semilattice stage is monotone by
+The client-visible spec composes an upstream semilattice
+stage $s$ and a downstream monotone query $q$. The upstream takes the set of updates
+a replica has received, ordered by
+inclusion, to their join in the semilattice; it guards the downstream client query on that state.
+The semilattice stage is monotone by
 construction and needs no \commitment, so by Proposition~\ref{prop:guard-test}
 and Lemma~\ref{lem:composition} the composite $q\circ s$ is consistent whenever
 $q$ is monotone on the states $s$ can reach.  For example, a two-phase
@@ -1746,7 +1748,7 @@ The composite is then not monotone; since the semilattice stage needs no
 the query. An
 answer that exposes an element as present needs a blocking \commitment, ruling
 out the element's removal before it arrives.  The two-phase set does not make
-it: it accepts the removal, and the answer is contradicted.
+the needed \commitment: it accepts the removal, and the answer is contradicted.
 
 Semilattice join laws are neither sufficient nor necessary for consistent observation.  They do not make a query safe to
 observe, and consistency does not require them: Complete CALM asks only that
@@ -1796,7 +1798,7 @@ version of an item and then write it.  Each side can
 answer its read only with that version, since neither has received the
 other's write, and no complete history containing both answers avoids Lost
 Update: each answer needs an ordering \commitment, placing its own transaction before
-the other's write, and the read rule makes none.
+the other's write, but the read rule makes no \commitments.
 
 The timestamp condition in the theorem is required, correcting an error in
 the extended HAT paper~\cite{bailis2013hatextended}.  That paper's pseudocode
@@ -1804,8 +1806,8 @@ fixes each transaction's timestamp when it begins.  A transaction can then read
 a version with a higher timestamp than its own and overwrite it, so its write
 is ordered before the version it read: a G1c cycle, which read committed
 proscribes.  The algorithm as written therefore does not guarantee read
-committed.  Our framework exposed the problem directly as we were writing this
-up, since the read rule's output at such an input is not in $P_{\mathrm{RC}}$.
+committed.  Our framework exposed the problem during our writing,
+since the read rule's output at such an input is not in $P_{\mathrm{RC}}$.
 Taking each timestamp at commit, above every version read, repairs the
 algorithm.  The full paper gives the details and applies the same reasoning
 to the rest of Bailis et al.'s classification of isolation levels and session
