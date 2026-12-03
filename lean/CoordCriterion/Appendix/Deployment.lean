@@ -237,7 +237,7 @@ theorem mem_famStates (F : Family sp n) (σ : State sp) :
     Option.map_eq_some_iff]
 
 /-- **Prop. `thm:complete-cap-deployment`**, confluence form (via the
-survivor test, Prop. `prop:confluence`). -/
+common survivor test, Prop. `prop:confluence`). -/
 theorem partition_compatibility_confluent (Dp : Deployment sp n) :
     PartitionConfluent Dp ↔ MonoAcrossPartitions Dp := by
   have key : ∀ (F : Family sp n) (j : I), UB F j →

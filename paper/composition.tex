@@ -37,8 +37,9 @@ in which the output domain of $\Spec_1$ is the input domain of $\Spec_2$.  Their
 \end{equation}
 where $\pi$ and $\Join$ are relational projection and equijoin.  Every $i\in I$
 has a nonempty fiber in $P_2\circ P_1$, since $P_1$ is total on $I$ and $P_2$ is
-total on $M$ (it has a row at every $m\in M$).  We run the two specs as a pipeline: $\Spec_2$ takes the outputs of $\Spec_1$ as
-its inputs, and we say that $\Spec_1$ \emph{guards} $\Spec_2$.
+total on $M$ (it has a row at every $m\in M$).  We run the two specs as a pipeline: the \emph{upstream} stage $\Spec_1$ feeds its
+outputs to the \emph{downstream} stage $\Spec_2$, and we say that $\Spec_1$
+\emph{guards} $\Spec_2$.
 Appendix~\ref{sec:parameterized-composition} allows each spec to have an input
 of its own as well, as when a store serves reads that bypass the log.
 
@@ -67,13 +68,13 @@ issues a \commitment to offer only such inputs, so the store need make no
 \commitments.
 
 More generally, let $\Spec_1$, which guards $\Spec_2$, be run by a system with any basis, and
-let $\Spec_2$ run under a system of its own.  Write $\Spec_2|_{\Spec_1}$ for $\Spec_2$ restricted to the outputs of
-$\Spec_1$.  We say that $P_2$ satisfies Lifted Monotonicity \emph{on} a set
+let $\Spec_2$ run under a system of its own.  Write $\Spec_2|_{\Spec_1}$ for the downstream stage restricted to the upstream's
+outputs.  We say that $P_2$ satisfies Lifted Monotonicity \emph{on} a set
 $D\subseteq M$ when its restriction to inputs in $D$ does.
 
 \begin{definition}[Sufficient guard]
 \label{def:sufficient-guard}
-$\Spec_1$ is a \emph{sufficient guard} for $\Spec_2$ when
+$\Spec_1$ is a \emph{sufficient guard} for $\Spec_2$ when the restricted downstream
 $\Spec_2|_{\Spec_1}$ needs no \commitment: every output at every state it
 reaches without \commitment is legal.
 \end{definition}
@@ -92,37 +93,13 @@ Apply the No-\commitment test to $\Spec_2|_{\Spec_1}$, whose inputs are the
 outputs of $\Spec_1$.  Full proof in Appendix~\ref{app:composition}.
 \end{proof}
 
-A sufficient guard leaves no \commitment to the downstream stage.
-
-\begin{theorem}[Pipelines with sufficient guards]
-\label{thm:sufficient-guards}
-Suppose $\Spec_1$ is a sufficient guard for $\Spec_2$, and fix any
-system for $\Spec_1$.  Then $\Spec_2|_{\Spec_1}$ answers each output of a run
-$\rho$ of that system without \commitment, and the pipeline's runs are
-consistent whenever those of the system for $\Spec_1$ are.  Specifically,
-replacing each output of $\rho$ by its answers, and dropping the \commitment
-events of $\rho$, gives a canonical run of $P_2\circ P_1$, and such runs are
-confluent at an input whenever the runs of the system for $\Spec_1$ are.
-\end{theorem}
-
-\begin{proof}[Proof sketch]
-The outputs of a run of $\Spec_1$ form a chain, since each output event keeps
-only rows above its output, so they are a valid input sequence for
-$\Spec_2|_{\Spec_1}$, which answers each without \commitment.  Each row
-$(i,m)$ that the run of $\Spec_1$ passes through is a row of $P_1$.  It joins
-with a row $(m,o)$ of $P_2$ to yield the projected row $(i,o)$ of
-$P_2\circ P_1$, and these rows form a run of $P_2\circ P_1$.  Full proof in
-Appendix~\ref{app:composition}.
-\end{proof}
-
-Conversely, the upstream cannot do without \commitments when the composite is
-not monotone.
+If the composite still needs a \commitment, it happens in the upstream:
 
 \begin{corollary}[Upstream \commitments]
 \label{cor:upstream-commitments}
 If $\Spec_1$ is a sufficient guard for $\Spec_2$ and the composite
-$P_2\circ P_1$ is not lifted monotone, some output of $\Spec_1$ needs a
-\commitment.
+$P_2\circ P_1$ is not lifted monotone, some output of the upstream $\Spec_1$
+needs a \commitment.
 \end{corollary}
 
 \begin{proof}
@@ -131,6 +108,30 @@ and $\Spec_2|_{\Spec_1}$ does by Proposition~\ref{prop:guard-test}.  The join
 in $P_2\circ P_1$ uses only outputs of $\Spec_1$, so $P_2\circ P_1$ is also the
 composite of $\Spec_1$ and $\Spec_2|_{\Spec_1}$, and it satisfies Lifted
 Monotonicity by Lemma~\ref{lem:composition}, a contradiction.
+\end{proof}
+
+A sufficient guard leaves no \commitment to the downstream stage.
+
+\begin{theorem}[Pipelines with sufficient guards]
+\label{thm:sufficient-guards}
+Suppose $\Spec_1$ is a sufficient guard for $\Spec_2$, and fix any
+system for the upstream $\Spec_1$.  Then the restricted downstream
+$\Spec_2|_{\Spec_1}$ answers each output of a run $\rho$ of that system without
+\commitment, and the pipeline's runs are consistent whenever those of the
+upstream system are.  Specifically,
+replacing each output of $\rho$ by its answers, and dropping the \commitment
+events of $\rho$, gives a canonical run of $P_2\circ P_1$, and such runs are
+confluent at an input whenever the runs of the system for $\Spec_1$ are.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The outputs of an upstream run form a chain, since each output event keeps
+only rows above its output, so they are a valid input sequence for the
+downstream $\Spec_2|_{\Spec_1}$, which answers each without \commitment.  Each row
+$(i,m)$ that the upstream run passes through is a row of $P_1$.  It joins
+with a row $(m,o)$ of $P_2$ to yield the projected row $(i,o)$ of
+$P_2\circ P_1$, and these rows form a run of $P_2\circ P_1$.  Full proof in
+Appendix~\ref{app:composition}.
 \end{proof}
 
 This answers the opening puzzle.  By Proposition~\ref{prop:guard-test}, the

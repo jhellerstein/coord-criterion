@@ -684,9 +684,9 @@ theorem «lem:run-residual/example» (k : Ballots) (o : ResE) :
 /-- "A set of runs can be continued to a common state exactly when
 their current remainder tables share a row at the target input:"
 
-**Prop. `prop:confluence`** (Survivor test).  "Runs ending at states
+**Prop. `prop:confluence`** (Common survivor test).  "Runs ending at states
 `(i_r,R_r)`, `r = 1,…,k`, are confluent at a common input extension `j` of
-their current inputs if and only if some row `(j,u)` is in every `R_r`.  For
+their current inputs if and only if some row `(j,u)` survives in every `R_r`.  For
 any such `u`, `input(j)` followed by `output(u)` brings every run to the same
 state, `(j, P[in ⪰ j, out ⪰ u])`."
 
@@ -710,7 +710,7 @@ abbrev «prop:confluence/survivor-condition» {I O : Type} [PO I] [PO O] {sp : S
 
 /-- Before Lemma `lem:confluence-legality`: "Consistency is a safety property
 of the spec's runs: it guarantees that a common state exists, not that a
-system reaches it (Section `sec:commitment-conflict`). … With the survivor test, consistency comes down to legality."  The first sentence is the reading of Def.
+system reaches it (Section `sec:commitment-conflict`). … With the common survivor test, consistency comes down to legality."  The first sentence is the reading of Def.
 `def:consistency` (prose); Lean states the second, which is the lemma in the
 form `Spec.Consistent ↔ Spec.RunsLegal`. -/
 theorem «sec:functional-calm-theorem/safety-of-runs» {I O : Type} [PO I] [PO O] (sp : Spec I O) :
@@ -730,7 +730,7 @@ event applies a commitment, and take a family of runs and a common input
 extension `j`.  Each run keeps a row `(i_r,u_r)` at its current input whose
 output extends everything it emitted (Lemma `lem:run-residual`), and `u_r` is
 legal at `σ_P(i_r)`.  Applying that legality one run at a time gives
-`u ∈ P(j)` that extends every `u_r`, and the Survivor test gives confluence."
+`u ∈ P(j)` that extends every `u_r`, and the common survivor test gives confluence."
 
 Lean: the event form is `consistent_iff_noOutputCommitment` (no output event
 from a run state has a row in `Excluded_o`, the rows `x_o` removes); it is

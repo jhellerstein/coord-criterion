@@ -488,11 +488,11 @@ $(ab\novote,\bot)$, as the figure shows.
 A set of runs can be continued to a common state exactly when their
 current remainder tables share a row at the target input:
 
-\begin{proposition}[Survivor test]
+\begin{proposition}[Common survivor test]
 \label{prop:confluence}
 Runs ending at states $(i_r,R_r)$, $r=1,\ldots,k$, are confluent at a common
-\indesc $j$ of their current inputs if and only if some row $(j,u)$ is in every
-$R_r$.  For any such $u$, $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$
+\indesc $j$ of their current inputs if and only if some row $(j,u)$ survives in
+every $R_r$.  For any such $u$, $\mathsf{input}(j)$ followed by $\mathsf{output}(u)$
 brings every run to the same state,
 $\bigl(j,\ P[\mathrm{in}\InputGe j,\ \mathrm{out}\OutputGe u]\bigr)$.
 \end{proposition}
@@ -515,7 +515,7 @@ identifies it.  Consistency is a safety property of the spec's runs: it guarante
 state exists, not that a system reaches it
 (Section~\ref{sec:commitment-conflict}).  Reaching it takes an algorithm,
 message delivery, and a termination argument, which belong to the operational
-model in which a spec is realized.  With the survivor test, consistency comes down to legality.
+model in which a spec is realized.  With the common survivor test, consistency comes down to legality.
 An output that is not legal needs a \commitment, which removes a row $(k,y)$
 that another run may keep; the two runs then share no row at $k$ and cannot be
 reconciled.
@@ -530,12 +530,12 @@ is legal when emitted, that is, if no output event applies a \commitment.
 First assume the runs are consistent, and suppose some run's output event
 $\mathsf{output}(o)$ applies $x_o$.  It removes some row $(k,y)$ that is not confluent with $(i,o)$ at $k$.  Compare that run with one from the state
 before that event that instead takes $\mathsf{input}(k)$ and then emits $y$:
-the two share no row at $k$, so by the Survivor test they are not confluent at
+the two share no row at $k$, so by the common survivor test they are not confluent at
 $k$, a contradiction.  Now assume no output event applies a \commitment, and
 take a family of runs and a common extension $j$ of their current inputs.  Each run keeps a row
 $(i_r,u_r)$ at its current input whose output \outrel everything it emitted
 (Lemma~\ref{lem:run-residual}), and $u_r$ is legal at $\sigma_P(i_r)$.
-Applying that legality one run at a time shows that these rows are confluent at $j$, and the Survivor test gives confluence.  Full proof in
+Applying that legality one run at a time shows that these rows are confluent at $j$, and the common survivor test gives confluence.  Full proof in
 Appendix~\ref{app:proofs-sec2}.
 \end{proof}
 

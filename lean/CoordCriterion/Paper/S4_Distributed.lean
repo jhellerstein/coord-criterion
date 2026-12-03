@@ -239,7 +239,7 @@ theorem «cor:distributed-calm» (sp : Spec I O) (D : Type) :
     sp.LiftedMono ↔ Dist.DistConsistent sp D :=
   (Dist.distConsistent_iff_liftedMono sp D).symm
 
-/-- "For specs with Lifted Monotonicity, the Survivor test (Proposition
+/-- "For specs with Lifted Monotonicity, the common survivor test (Proposition
 `prop:confluence`) gives a row `(j,u)` that every participant's state still
 contains, where `j` is a common input extension of all participants' current
 inputs; by Lemma run-residual, `u` extends everything they have emitted.  Each
@@ -793,7 +793,7 @@ after `output(u)` every other row at `k` extends `u` and differs from it, so
 none is extended by `(k,u)`; this is checked in Lean, not stated in the
 sketch.)
 
-Lean: the Survivor test for states reached under any bases, assuming only that
+Lean: the common survivor test for states reached under any bases, assuming only that
 their rows at each input are closed under equivalent permitted outputs
 (`Dist.EqClosed`, true of every state of a run under a basis,
 `Dist.sysExec_eqClosed_canon`, and of every state when the output order is
@@ -893,7 +893,7 @@ continuations cannot reach that state."
 
 Lean: the registrar's run from `σ_P(ab_)` that emits `⊥` with no commitment
 event removes no row by commitment and keeps `(aba, a)`; a canonical run from
-the same state accepts `aba` and emits `a`, and the two pass the Survivor test
+the same state accepts `aba` and emits `a`, and the two pass the common survivor test
 at `aba`.  That the strategy never announces a winner after `ab_` is the
 example's description of the strategy (`Dist.registrar_silent`). -/
 theorem «sec:commitment-conflict/silent-registrar» :
@@ -914,7 +914,7 @@ left no row at `k` that extends `x` (Definition commitment), so no such row
 remains in the first run's table.  No row at `k` survives in both runs, and by
 Proposition system-confluence they are not confluent at `k`."
 
-Lean: derived from the Survivor test for states under any bases
+Lean: derived from the common survivor test for states under any bases
 (Prop. `prop:system-confluence`, (2)), with continuations that may apply any
 commitments. -/
 theorem «prop:commitment-conflict/from-system-confluence» {sp : Spec I O}

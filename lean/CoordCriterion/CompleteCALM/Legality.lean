@@ -14,7 +14,7 @@ proofs of Functional CALM and Complete CALM (Sections 2–3).
 * **Lemma 1** `consistent_iff_runsLegal`: runs are consistent (confluent) iff
   every output any run can emit is legal.  (⇒) is the conflict pair of
   `exposable_of_consistent`; (⇐) uses exposability at canonical states
-  (`exposure_boundary`, ⇐) and the survivor test (`commonExpansion_consistent`).
+  (`exposure_boundary`, ⇐) and the common survivor test (`commonExpansion_consistent`).
 * `runsLegal_iff_legalReachLegal`: the two legality conditions coincide, since
   if every output at every legally reached state is legal then every run is
   legally reached.

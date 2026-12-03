@@ -10,7 +10,7 @@ accept the same inputs and emit the same outputs.  Input and output events
 remove the same rows from both tables, so the system's table is the canonical
 table minus the rows that the system's own commitment events removed
 (`table_decomp`).  Confluence of runs under any bases, by continuations that
-may apply any commitments, is the Survivor test for those tables
+may apply any commitments, is the common survivor test for those tables
 (`sysConfluentAt_iff`): some row at `k` survives in every final table.  The
 backward direction reaches the state `single k u` whose rows are `(k,u)` and
 its equivalents (just `(k,u)` for an antisymmetric output order), by
@@ -20,7 +20,7 @@ other row.  Since orders are preorders, this uses that run states are
 
 * `Removed`             — a commitment event of the run removed the row.
 * `table_decomp`        — `R = R̂ \ Δ`.
-* `SysConfluentAt`, `sysConfluentAt_iff` — the Survivor test for runs under bases.
+* `SysConfluentAt`, `sysConfluentAt_iff` — the common survivor test for runs under bases.
 * `system_confluence`   — Prop. `prop:system-confluence` (1)–(2).
 * `confluentCut_iff`, `cut_confluence` — the participant runs at a consistent
   cut (continuations as in `CAP.ConfluentCut`).
@@ -30,7 +30,7 @@ other row.  Since orders are preorders, this uses that run states are
 * `registrar_delta`     — the registrar's `Δ` is the rows with a late ballot.
 * `registrar_silent`    — the registrar with a strategy that never announces a
   winner after `ab_`: no commitment event, so `Δ` is empty, the row `(aba, a)`
-  stays in its table, and the Survivor test passes with a canonical run that
+  stays in its table, and the common survivor test passes with a canonical run that
   accepts `aba` and emits `a`.
 -/
 
@@ -346,7 +346,7 @@ theorem reach_single {σ : State sp} {k : I} {u : O} (hu : sp.P k u) (hcl : EqCl
       (.cons happ (.nil _))) (.nil _))⟩
   · exact ⟨_, heq ▸ e12⟩
 
-/-! ### The Survivor test for runs under bases -/
+/-! ### The Common survivor test for runs under bases -/
 
 /-- States `fam` can be continued, by events that may apply any commitments, to
 a common state with current input `k`. -/
@@ -365,7 +365,7 @@ theorem SysConfluentAt.survivor {fam : List (State sp)} {k : I} (h : SysConfluen
   obtain ⟨B, es, hx⟩ := hall σ hσ
   exact hx.sub k u hu
 
-/-- **Survivor test for runs under bases.**  `EqClosed` states (every state of
+/-- **Common survivor test for runs under bases.**  `EqClosed` states (every state of
 a run under a basis, `sysExec_eqClosed_canon`; every state at all for an
 antisymmetric output order, `eqClosed_of_antisymm`) with current inputs below
 `k` are confluent at `k`, by continuations that may apply any commitments, iff
@@ -652,7 +652,7 @@ theorem registrar_delta (B : CommitmentBasis CALM.elec) (hB : B Figures.closePol
 /-- The registrar with a silent strategy: from `σ_P(ab_)` it emits `⊥` and
 applies no commitment, so `Δ` is empty and its table keeps the row
 `(aba, a)`.  A canonical run from the same state accepts `aba` and emits `a`,
-and the two states pass the Survivor test at `aba`: a common state is
+and the two states pass the common survivor test at `aba`: a common state is
 reachable by continuations that may apply any commitments.  That the
 registrar's strategy never announces a winner after `ab_` is the example's
 description of the strategy, not a property of the run. -/

@@ -17,7 +17,7 @@ own proof routes:
   states stay determined (`step_determined`, `reach_determined`), canonical
   states are largest and input events move between them (`state_le_canon`,
   `input_canon`); determinism of events is `CC.step_det` (`Foundations/Runs`);
-* the explicit form of the survivor test, "`input(j)` then `output(u)` takes
+* the explicit form of the common survivor test, "`input(j)` then `output(u)` takes
   every final state to `(j, P[in ⪰ j, out ⪰ u])`" (`survivor_exec`);
 * functional remarks: exposability is "`f(j)` extends `o` at every legal `j`"
   (`exposable_iff_refines_all`); a functional output event commits iff it
@@ -34,7 +34,7 @@ own proof routes:
 * **Thm. Complete CALM by the paper's route** through the reconciliation lemma
   (`complete_calm_paper`, `complete_calm_paper_lm`);
 * **Prop. exposure boundary by the paper's route** (forward direction via
-  consistency and the survivor test, `exposable_of_consistent`, which holds
+  consistency and the common survivor test, `exposable_of_consistent`, which holds
   at every run state, not only commitment-free ones;
   `exposure_boundary_paper`);
 * **Pairs suffice** (`app:pairs-suffice`): `pairs_iff_commonExpansion`, from
@@ -168,7 +168,7 @@ theorem isRun_step {sp : Spec I O} {τ ρ : State sp} {e : Event I O}
   obtain ⟨i, es, hx⟩ := h
   exact ⟨i, es ++ [e], exec_snoc hx hs⟩
 
-/-! ## 2. The survivor test, explicit form -/
+/-! ## 2. The common survivor test, explicit form -/
 
 /-- Prop. `prop:confluence`, second sentence: for a surviving row `(j,u)`,
 `input(j)` followed by `output(u)` takes every run state to

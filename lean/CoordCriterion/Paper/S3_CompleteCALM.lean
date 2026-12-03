@@ -420,7 +420,7 @@ theorem «sec:lifted-output-events/functional» {I O : Type} [PO I] [PO O]
 consistency are defined as before.  The results of Section `sec:functional-calm-theorem`
 use output events only through Equation `eq:output-action`, which lifted
 output events still satisfy, so the rows-remaining lemma (Lemma
-`lem:run-residual`), the Survivor test (Proposition `prop:confluence`), and
+`lem:run-residual`), the common survivor test (Proposition `prop:confluence`), and
 Lemma `lem:confluence-legality`, with legality as in Section
 `sec:lifted-output-events`, apply unchanged.  The question is therefore when
 no output event of a run applies a commitment, and Lifted Monotonicity answers

@@ -53,7 +53,7 @@ non-confluent at `j` either.  A row that survives at `j` already extends every o
 Lean: each family member is a state with the residual shape for its emitted
 outputs (the shape of every run, `IsRun.residual`) and a list of honored
 outputs, each emitted by some member; a row at `j` survives the honored tables
-iff it survives the original ones (with the survivor test, this is
+iff it survives the original ones (with the common survivor test, this is
 confluence). -/
 theorem «app:exchanging-outputs» {sp : Spec I O}
     (fam : List (State sp × List O × List O))

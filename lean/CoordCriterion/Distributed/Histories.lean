@@ -585,7 +585,7 @@ def History.EmittedIn {D : Type} {n : Nat} (H : History I O D n) (C : Pos n → 
   ∃ q k, C (q, k) ∧ (H.ev q)[k]? = some (.io (.output o))
 
 /-- **Exchanging outputs (history level).**  If each participant silently
-honors outputs `os p` emitted earlier in the cut, the survivor test on the
+honors outputs `os p` emitted earlier in the cut, the common survivor test on the
 honored tables still decides confluence of the cut, exactly as before. -/
 theorem honor_cut_confluent {D : Type} {n : Nat} {sp : Spec I O} {H : History I O D n}
     (hW : H.WF sp) {C : Pos n → Prop} (hC : H.IsCut C) {σs : Fin n → State sp}

@@ -114,7 +114,7 @@ side can hear from overlapping sets of participants, and their construction,
 in which a group's smallest node decides for the group, makes \commitments that keep such rows consistent.  Our version does not need their requirement that
 programs treat data values only as interchangeable symbols.
 
-Their aims differ from ours.  They ask which behaviors become computable when
+Their aims complement ours.  They ask which behaviors become computable when
 nodes share some piece of system knowledge, such as identifiers, an order on
 them, or the list of all nodes.  For them, a behavior needs coordination when
 it cannot be computed without the list of all nodes.  Correctness is judged by
@@ -161,7 +161,7 @@ Functional CALM, the runs of $q\circ s$ are consistent exactly when $U\subseteq 
 $q(s(U))\preceq_Y q(s(V))$.  Monotonicity of $q$ on all of $D$ suffices, but
 $q$ need only be monotone between reachable states.  The query $\mathit{Add}\setminus\mathit{Del}$ over a two-phase set fails the test: a deleted item grows $U$ and shrinks the answer.  An answer that exposes an item as
 present needs a blocking \commitment, ruling out the item's deletion before it
-arrives.  The two-phase set does not make it: it accepts the deletion, and the
+arrives.  The two-phase set does not make the needed \commitment: it accepts the deletion, and the
 answer is contradicted.
 Operation-based CRDTs fit too, with the causally closed set of
 delivered operations as
@@ -257,7 +257,7 @@ $x_0$ and write $x$.  Under the read rule, each replica can answer only $x_0$,
 since neither has received the other's write.  Together the two answers contain
 a cycle on $x$ with an anti-dependency, which is Lost Update: each answer
 needs an ordering \commitment, placing its own transaction before the other's
-write, and the read rule makes none.  So
+write, but the read rule makes no \commitments.  So
 the store's
 answer at one replica has no extension in $\Spec_{\mathrm{st}}\cap\Spec_L$ once
 both transactions are in the input.  The store needs no \commitment on its own,
@@ -273,8 +273,7 @@ fixes each transaction's timestamp when it begins.  A transaction can then read
 a version with a higher timestamp than its own and overwrite it, so its write
 is ordered before the version it read: a G1c cycle, which read committed
 proscribes.  The algorithm as written therefore does not guarantee read
-committed.  Our framework exposed the problem directly as we were writing this
-up, since the read rule's output at such an input is not in $P_{\mathrm{RC}}$.
+committed.  Our framework exposed the problem during our writing, since the read rule's output at such an input is not in $P_{\mathrm{RC}}$.
 Taking each timestamp at commit, above every version read, repairs the
 algorithm.
 

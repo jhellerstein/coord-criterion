@@ -107,11 +107,12 @@ theorem «sec:tight-coordination/kvs-on-logs» {Cmd Stt R : Type} (δ : Stt → 
   let h := Guard.smr_proper δ σ0 hne
   ⟨h.2.1, h.2.2.1, h.1⟩
 
-/-- **Definition `def:sufficient-guard`** (Sufficient guard): "`𝒮₁` is a
-sufficient guard for `𝒮₂` when `𝒮₂|_{𝒮₁}` needs no commitment: every output at
+/-- **Definition `def:sufficient-guard`** (Sufficient guard): "`𝒮₁` is a sufficient guard for `𝒮₂` when the restricted downstream `𝒮₂|_{𝒮₁}`
+needs no commitment: every output at
 every state it reaches without commitment is legal."  (Lean's name for this
 property is `Guard.Proper`.)  And,
-just before: "Write `𝒮₂|_{𝒮₁}` for `𝒮₂` restricted to the outputs of `𝒮₁`.
+just before: "Write `𝒮₂|_{𝒮₁}` for the downstream stage restricted to the upstream's
+outputs.
 We say that `P₂` satisfies Lifted Monotonicity on a set `D ⊆ M` when its
 restriction to inputs in `D` does."  "On `D`" is `Joint.CEOn`, equivalent to
 Lifted Monotonicity of the restriction to `D` (`Joint.ceOn_iff_restrictTo`).
@@ -140,10 +141,10 @@ theorem «prop:guard-test» {I M O : Type} [PO I] [PO M] [PO O] (sp : Spec I M)
   ⟨Guard.proper_iff, Guard.proper_iff_consistent⟩
 
 /-- **Theorem `thm:sufficient-guards`** (Pipelines with sufficient guards): "Suppose `𝒮₁` is
-a sufficient guard for `𝒮₂`, and fix any system for `𝒮₁`.
-Then `𝒮₂|_{𝒮₁}` answers each output of a run `ρ` of that system without
-commitment, and the pipeline's runs are consistent whenever those of the
-system for `𝒮₁` are.  Specifically, replacing each output of `ρ` by its
+a sufficient guard for `𝒮₂`, and fix any system for the upstream `𝒮₁`.
+Then the restricted downstream `𝒮₂|_{𝒮₁}` answers each output of a run `ρ` of
+that system without commitment, and the pipeline's runs are consistent
+whenever those of the upstream system are.  Specifically, replacing each output of `ρ` by its
 answers, and dropping the commitment events of `ρ`, gives a canonical run of
 `P₂ ∘ P₁`, and such runs are confluent at an input whenever the runs of the
 system for `𝒮₁` are."  Lead-in: "A sufficient guard leaves no commitment to the
@@ -191,8 +192,8 @@ theorem «thm:sufficient-guards» {I M O : Type} [PO I] [PO M] [PO O] (sp : Spec
 
 /-- **Corollary `cor:upstream-commitments`** (Upstream commitments): "If `𝒮₁`
 is a sufficient guard for `𝒮₂` and the composite `P₂ ∘ P₁` is not lifted
-monotone, some output of `𝒮₁` needs a commitment."  Lead-in: "Conversely, the upstream cannot do
-without commitments when the composite is not monotone."  Lean proves the
+monotone, some output of the upstream `𝒮₁` needs a commitment."  Lead-in: "If
+the composite still needs a commitment, it happens in the upstream:"  Lean proves the
 stronger form of Appendix `app:composition` ("the output of `𝒮₁` that needs a
 commitment can be taken at a canonical state"): `Guard.proper_needs_commit`
 gives `i`, `m`, and an answer `o` not legal at the composite's canonical state

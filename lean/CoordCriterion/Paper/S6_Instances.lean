@@ -1229,7 +1229,7 @@ row at `j` lies in every `R̂` and in no `Δ`.  (3) If `M` is confluent, the run
 of `P_M` are consistent.  The converse does not hold in general."
 
 Lean: (1) `IOT.sys_consistent_iff` (`Guard.SysConsistent` of the system's
-history endpoints `IOT.SysRun`), proved with the Survivor test for runs
+history endpoints `IOT.SysRun`), proved with the common survivor test for runs
 under bases of Prop. `prop:system-confluence` (`Dist.sysConfluentAt_iff`);
 (2) `IOT.tables`: the matching history and the canonical run of its input and
 output events, with tables `IOT.Live` and `IOT.Canon`, and `IOT.Removed`

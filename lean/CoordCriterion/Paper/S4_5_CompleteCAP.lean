@@ -50,9 +50,11 @@ variable {I O : Type} [PO I] [PO O] {sp : Spec I O} {D : Type} {n : Nat}
 conjecture more broadly: which specifications are subject to the CAP
 conjecture, and which are not?
 
-To pose the question, we separate the outputs that participants emit from
-the conclusions an observer, such as a client, may draw by combining them.  The spec permits an observer's combined conclusions, but no participant emits them, and
-availability does not need them."  Lean: Theorem `thm:complete-cap`,
+To pose the question, we separate two kinds of output: explicit outputs that
+participants may actually emit, and implicit conclusions an observer, such as a
+client, may draw by combining explicit outputs.  Availability only requires
+producing explicit outputs; implicit outputs are included in the spec to
+capture consistency."  Lean: Theorem `thm:complete-cap`,
 `«thm:complete-cap/E-eq-P»`, and Corollary `cor:complete-cap-any-system`
 below, in their existential form: some system has the two properties iff the
 spec satisfies Lifted Monotonicity for `E` (resp. Lifted Monotonicity). -/

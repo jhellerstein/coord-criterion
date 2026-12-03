@@ -301,7 +301,7 @@ File `Paper/S4_Distributed.lean`; paper source `paper/distributed-histories.tex,
 | `«prop:distributed-consistency/literal-matching»` | theorem | Prop. |
 | `«sec:distributed-consistency/lifted-monotonicity»` | theorem | "By Complete CALM, which reduces to Functional CALM with one output per input, the distributed histories of a spec are consistent exactly when the spec satis… |
 | `«cor:distributed-calm»` | theorem | **Corollary `cor:distributed-calm`** (Complete CALM at consistent cuts). |
-| `«sec:distributed-consistency/constructive-continuation»` | theorem | "For specs with Lifted Monotonicity, the Survivor test (Proposition `prop:confluence`) gives a row `(j,u)` that every participant's state still contains, whe… |
+| `«sec:distributed-consistency/constructive-continuation»` | theorem | "For specs with Lifted Monotonicity, the common survivor test (Proposition `prop:confluence`) gives a row `(j,u)` that every participant's state still contai… |
 | `«cor:convergence»` | theorem | **Cor. |
 | `«cor:convergence/relational-fails»` | theorem | After Cor. |
 | `«cor:convergence/relational-fails-minimal»` | theorem | The same failure on a minimal example: |
