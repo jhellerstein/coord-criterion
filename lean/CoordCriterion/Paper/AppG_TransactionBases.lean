@@ -375,6 +375,21 @@ theorem «app:cc-bases/abort-free-waits-forever» {T K : Type} {A B : T}
 
 /-! ## MVTO -/
 
+/-- "`stamp(A)` orders `A` before every transaction stamped later, including
+those that have not yet arrived, while `order(A,B)` relates two transactions
+that are both present."   Stamped later: neither in `Z` nor `A`.  After
+`stamp(A)` given `Z`, no complete row of any smaller table, at any input,
+commits such a `D` before `A`, whether or not `D` is in the current input;
+`order(A,B)` is defined only when `A` and `B` are both in it. -/
+theorem «app:cc-bases/stamp-future» {T K : Type} {af : Bool} {A : T} {Z : T → Prop}
+    {σ τ : State (spec (T := T) (K := K) af)} (h : (stamp A Z).app σ = some τ)
+    (R : Inp T K → Partial.ROut T K → Prop) (hR : ∀ k u, R k u → τ.R k u) {k : Inp T K}
+    {c : Partial.ROut T K} (hc : R k c) (hp : Decides af k c.o) {D : T} (hD : ¬ Z D)
+    (hDA : D ≠ A) : ¬ c.o.lt D A ∧
+    ∀ (B : T) (σ' τ' : State (spec (T := T) (K := K) af)), (order A B).app σ' = some τ' →
+      σ'.cur.mem A ∧ σ'.cur.mem B :=
+  ⟨(after_complete h hR hc hp).1 D hD hDA, fun _ _ _ ho => (order_guard ho).2⟩
+
 /-- "On complete rows without aborts, `stamp(B)` with `Z = ∅` keeps exactly
 those with `B` first (Figure `fig:cc-commitments`(i))." -/
 theorem «app:cc-bases/fig-i» {T K : Type} {B : T}

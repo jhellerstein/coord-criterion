@@ -151,7 +151,7 @@ in terms of the deployment notions of `Appendix/Deployment.lean`.
 
 <!-- BEGIN PAPER INDEX -->
 
-754 entries.
+755 entries.
 
 ### §2 Functional CALM
 
@@ -955,6 +955,7 @@ File `Paper/AppG_TransactionBases.lean`; paper source `paper/app-commitment-base
 | `«app:cc-bases/deadlock»` | theorem | "A deadlock between `A` and `B` arises when `B` waits for a lock that `A` holds and an operation of `A` then waits for a lock that `B` holds. |
 | `«app:cc-bases/deadlock-resolution»` | theorem | "Once the scheduler applies `TxCommit(A)`, every remaining complete row aborts `B`, and `TxCommit(B)` is never again defined." |
 | `«app:cc-bases/abort-free-waits-forever»` | theorem | "Under the abort-free spec, once both orderings have been applied, no remaining row is at an input in which both `A` and `B` have requested commit. |
+| `«app:cc-bases/stamp-future»` | theorem | "`stamp(A)` orders `A` before every transaction stamped later, including those that have not yet arrived, while `order(A,B)` relates two transactions that ar… |
 | `«app:cc-bases/fig-i»` | theorem | "On complete rows without aborts, `stamp(B)` with `Z = ∅` keeps exactly those with `B` first (Figure `fig:cc-commitments`(i))." |
 | `«app:cc-bases/stamp-at-ABC»` | theorem | "At the canonical state of `{A,B,C}` it is a commitment, and it is not the commitment `x_o` of any output": |
 | `«app:cc-bases/read-from»` | theorem | *What reading an uncommitted write entails.* "Suppose `A`'s read of `x` returned the write of `x` by a transaction `W ≠ A`, and the scheduler has applied `re… |

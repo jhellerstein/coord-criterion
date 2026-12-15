@@ -694,6 +694,7 @@ exists.  Run with `lake env lean scripts/CheckReadme.lean`. -/
 #check @CC.Paper.«app:cc-bases/deadlock»
 #check @CC.Paper.«app:cc-bases/deadlock-resolution»
 #check @CC.Paper.«app:cc-bases/abort-free-waits-forever»
+#check @CC.Paper.«app:cc-bases/stamp-future»
 #check @CC.Paper.«app:cc-bases/fig-i»
 #check @CC.Paper.«app:cc-bases/stamp-at-ABC»
 #check @CC.Paper.«app:cc-bases/read-from»

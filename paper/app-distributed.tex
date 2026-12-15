@@ -349,10 +349,17 @@ specs the system implements.
 \paragraph{MVTO.}
 We follow Bernstein and Goodman~\cite{bernstein1983multiversion} and
 Bernstein, Hadzilacos, and
-Goodman~\cite[Section~5.3]{bernstein1987concurrency}.  When the first operation of a transaction $A$ arrives, $A$ receives a timestamp above
-all issued ones, and the scheduler applies $\mathsf{stamp}(A)$, with $Z$ the
-transactions stamped before $A$, in a \commitment event.  On complete rows
-without aborts, $\mathsf{stamp}(B)$ with $Z=\varnothing$ keeps exactly those
+Goodman~\cite[Section~5.3]{bernstein1987concurrency}.  When the first operation
+of a transaction $A$ arrives, $A$ receives a timestamp above all issued ones,
+and the scheduler applies $\mathsf{stamp}(A)$, with $Z$ the transactions
+stamped before $A$, in a \commitment event.  Bernstein and Goodman require only
+that timestamps be unique.  Issuing them in increasing order, from a counter or
+a clock, is a common practical variant, and it gives an implementation of
+serializability distinct from 2PL: $\mathsf{stamp}(A)$ orders $A$ before every
+transaction stamped later, including those that have not yet arrived, while
+$\mathsf{order}(A,B)$ relates two transactions that are both present.  On
+complete rows without aborts, $\mathsf{stamp}(B)$ with $Z=\varnothing$ keeps
+exactly those
 with $B$ first (Figure~\ref{fig:cc-commitments}(i)).  At the canonical state
 of $\{A,B,C\}$ it is a \commitment, and it is not the canonical \commitment
 $x_o$ of any output.  A read of $x$ by $A$ returns $A$'s own write of $x$ if
