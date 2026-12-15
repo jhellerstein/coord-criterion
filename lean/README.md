@@ -151,7 +151,7 @@ in terms of the deployment notions of `Appendix/Deployment.lean`.
 
 <!-- BEGIN PAPER INDEX -->
 
-751 entries.
+754 entries.
 
 ### §2 Functional CALM
 
@@ -957,6 +957,9 @@ File `Paper/AppG_TransactionBases.lean`; paper source `paper/app-commitment-base
 | `«app:cc-bases/abort-free-waits-forever»` | theorem | "Under the abort-free spec, once both orderings have been applied, no remaining row is at an input in which both `A` and `B` have requested commit. |
 | `«app:cc-bases/fig-i»` | theorem | "On complete rows without aborts, `stamp(B)` with `Z = ∅` keeps exactly those with `B` first (Figure `fig:cc-commitments`(i))." |
 | `«app:cc-bases/stamp-at-ABC»` | theorem | "At the canonical state of `{A,B,C}` it is a commitment, and it is not the commitment `x_o` of any output": |
+| `«app:cc-bases/read-from»` | theorem | *What reading an uncommitted write entails.* "Suppose `A`'s read of `x` returned the write of `x` by a transaction `W ≠ A`, and the scheduler has applied `re… |
+| `«app:cc-bases/commit-waits»` | theorem | "Applying `TxCommit(A)` while `W` is undecided would therefore also commit `W`, and the scheduler waits instead." Stated as: |
+| `«app:cc-bases/cascading-abort»` | theorem | "Once every remaining complete row aborts `W`, for instance after `abort(W)`, every remaining complete row aborts `A`. |
 | `«app:cc-bases/mvto-row»` | theorem | *What a read is a commitment to*, the row argument: |
 | `«app:cc-bases/read-commits»` | theorem | "Hence, after the two stamps, no row at an input in which `A` writes `x` both reports the read and commits `A` and `B`. |
 | `«app:cc-bases/writer-before-A»` | theorem | "The condition on the version, that `B` read a version older than `A`, is needed. |

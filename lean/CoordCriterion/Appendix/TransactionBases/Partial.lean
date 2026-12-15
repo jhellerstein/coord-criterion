@@ -26,6 +26,10 @@ Namespace `CC.Txn.Partial`.  The specification is in `Spec.lean`.
 * `stamps_row`, `TwoStamps.no_both`, `TwoStamps.read_no_both`,
   `TwoStamps.abort_entailed` — MVTO: what a reported read commits to, and when
   `A`'s abort is entailed.  The run in which it is a commitment is in `MVTO.lean`.
+* `readFrom_row`, `read_from_commits`, `read_then_commit`, `read_from_abort` —
+  MVTO reads uncommitted writes: after `read(A,n,W)`, committing `A` commits
+  `W` before it, and once `W` is aborted, `A`'s abort is entailed (cascading
+  abort).
 
 Modeling commitments: the guards ("`A ∈ i`", "`A` has requested commit", "the
 `n`-th operation of `A` is a read", etc.) are part of definedness.
@@ -800,6 +804,72 @@ theorem TwoStamps.abort_entailed {A B : T} {ZA ZB : T → Prop}
     have hk : σ.cur ≼ k := σ.above _ _ (H.sub k c (hτ k c hc))
     exact (hp.decided (Inp.le_mem hk hAcur)).resolve_right (noA k c hc)
   exact ⟨noA, Xc, fun hu => abort_exposable hg Xc hall hu⟩
+
+/-! ### MVTO: reading an uncommitted write -/
+
+/-- **A committed reader commits the writer it read from, before itself.**  A
+permitted complete row at `k` that reports that the `n`-th operation of `A`
+returned the write by `W ≠ A` and commits `A` also commits `W`, before `A`. -/
+theorem readFrom_row {k : Inp T K} {c : ROut T K} (hc : Complete af k c) {A W : T}
+    {n : Nat} (hWA : W ≠ A) (hρ : c.ρ A n = some (some W)) (hdA : c.o.dom A) :
+    c.o.lt W A := by
+  obtain ⟨x, _, _, hrok⟩ := hc.2 A n (some W) hρ
+  by_cases own : OwnW k A n x
+  · exact absurd (Option.some.inj ((hrok hdA).1 own)) hWA
+  · exact ((hrok hdA).2 own).1
+
+/-- **After `read(A,n,W)`, committing `A` commits `W` before it.**  Once
+`read(A,n,W)` with `W ≠ A` has been applied, every complete row of every
+smaller table that commits `A` commits `W` before `A`. -/
+theorem read_from_commits {A W : T} {n : Nat} (hWA : W ≠ A)
+    {σ3 σ4 : State (spec (T := T) (K := K) af)} (h : (read A n (some W)).app σ3 = some σ4)
+    {R : Inp T K → ROut T K → Prop} (hR : ∀ k u, R k u → σ4.R k u) {k : Inp T K}
+    {c : ROut T K} (hc : R k c) (hp : Decides af k c.o) (hdA : c.o.dom A) : c.o.lt W A := by
+  obtain ⟨c', hc', hp', hle, hq⟩ := after_completion h (hR k c hc)
+  have e := same_o hp hp' hle
+  have hlt := readFrom_row (permitted_of_row (σ4.sub _ _ hc') hp') hWA hq (e ▸ hdA)
+  rw [e]; exact hlt
+
+/-- **`TxCommit(A)` after `read(A,n,W)` also commits `W`.**  If, after
+`read(A,n,W)` with `W ≠ A`, a state `σ5` with a smaller table is reached and
+`TxCommit(A)` is applied there, then every complete row of every smaller table
+commits `W`. -/
+theorem read_then_commit {A W : T} {n : Nat} (hWA : W ≠ A)
+    {σ3 σ4 σ5 σ6 : State (spec (T := T) (K := K) false)} (h : (read A n (some W)).app σ3 = some σ4)
+    (hs : ∀ k u, σ5.R k u → σ4.R k u) (hc6 : (commit A).app σ5 = some σ6)
+    {R : Inp T K → ROut T K → Prop} (hR : ∀ k u, R k u → σ6.R k u) {k : Inp T K}
+    {c : ROut T K} (hc : R k c) (hp : Decides false k c.o) : c.o.dom W := by
+  have hR6 : ∀ k u, R k u → σ4.R k u := fun k u h' => hs k u ((commit A).sub _ _ hc6 k u (hR k u h'))
+  have hnX : ¬ c.o.X A := after_complete hc6 hR hc hp
+  have hk : σ5.cur ≼ k := σ5.above _ _ ((commit A).sub _ _ hc6 k c (hR k c hc))
+  have hA : k.mem A := Inp.le_mem hk (Inp.fin_mem (commit_guard hc6))
+  have hdA : c.o.dom A := (hp.decided hA).resolve_left hnX
+  exact (c.o.supp _ _ (read_from_commits hWA h hR6 hc hp hdA)).1
+
+/-- **Cascading abort: once the writer is aborted, the reader's abort is
+entailed.**  Let `τ` be a good state whose table is contained in the one after
+`read(A,n,W)` with `W ≠ A`, and whose complete rows all abort `W` (for example
+after `abort(W)`).  Then every complete row aborts `A`, `abort(A)` removes
+nothing and is undefined at `τ`, and if every row of `τ` extends a row `u` at
+the current input, then `u` with `A` aborted is a row there, and emitting it is
+exposable. -/
+theorem read_from_abort {A W : T} {n : Nat} (hWA : W ≠ A)
+    {σ3 σ4 τ : State (spec (T := T) (K := K) false)} (h : (read A n (some W)).app σ3 = some σ4)
+    (hτ : ∀ k u, τ.R k u → σ4.R k u) (hg : Good τ)
+    (hW : ∀ k c, τ.R k c → Decides false k c.o → ¬ c.o.dom W) {u : ROut T K}
+    (hall : ∀ k w, τ.R k w → u ≼ w) :
+    (∀ k c, τ.R k c → Decides false k c.o → c.o.X A) ∧ (abort A).app τ = none ∧
+    (τ.R τ.cur u → τ.R τ.cur (addAbort u A) ∧ Exposable τ (addAbort u A)) := by
+  obtain ⟨y, hy⟩ := (closeC_app_iff.1 h).1.1
+  have hA3 : σ3.cur.mem A := Inp.op_mem hy
+  have Xc : ∀ k c, τ.R k c → Decides false k c.o → c.o.X A := by
+    intro k c hc hp
+    have hk : σ3.cur ≼ k := σ3.above _ _ ((read A n (some W)).sub _ _ h k c (hτ k c hc))
+    refine (hp.decided (Inp.le_mem hk hA3)).resolve_right fun hdA => hW k c hc hp ?_
+    exact (c.o.supp _ _ (read_from_commits hWA h hτ hc hp hdA)).1
+  refine ⟨Xc, closeC_none.2 fun ⟨_, _, k, w, hw, hnk⟩ => hnk ⟨hw, ?_⟩, fun hu => abort_exposable hg Xc hall hu⟩
+  obtain ⟨c, hc, hp, hle⟩ := hg.2 k w hw
+  exact ⟨c, hc, hp, hle, fun hd => (hp.not_both A) ⟨Xc k c hc hp, hd⟩⟩
 
 end MVTO
 

@@ -397,6 +397,45 @@ theorem «app:cc-bases/stamp-at-ABC» {T K : Type} {A B C : T} {k : Inp T K} (h 
   let ⟨τ, hτ, h1, h2, h3, h4⟩ := stamp_at h
   ⟨τ, hτ, h1, h2, h3, h4, (neither_is_canonical_commitment h).2 τ hτ⟩
 
+/-- *What reading an uncommitted write entails.*  "Suppose `A`'s read of `x`
+returned the write of `x` by a transaction `W ≠ A`, and the scheduler has
+applied `read`.  Every remaining complete row that commits `A` then commits `W`
+before `A`, since a committed transaction reads the write of the last writer
+before it in the serial order."   The read is the `n`-th operation of `A`;
+"remaining" is: in any table contained in the one after `read(A,n,W)`. -/
+theorem «app:cc-bases/read-from» {T K : Type} {af : Bool} {A W : T} {n : Nat} (hWA : W ≠ A)
+    {σ3 σ4 : State (spec (T := T) (K := K) af)} (h : (read A n (some W)).app σ3 = some σ4)
+    (R : Inp T K → Partial.ROut T K → Prop) (hR : ∀ k u, R k u → σ4.R k u) {k : Inp T K}
+    {c : Partial.ROut T K} (hc : R k c) (hp : Decides af k c.o) (hdA : c.o.dom A) :
+    c.o.lt W A :=
+  read_from_commits hWA h hR hc hp hdA
+
+/-- "Applying `TxCommit(A)` while `W` is undecided would therefore also commit
+`W`, and the scheduler waits instead."   Stated as: if `TxCommit(A)` is applied
+at a state whose table is contained in the one after `read(A,n,W)`, every
+remaining complete row commits `W`. -/
+theorem «app:cc-bases/commit-waits» {T K : Type} {A W : T} {n : Nat} (hWA : W ≠ A)
+    {σ3 σ4 σ5 σ6 : State (spec (T := T) (K := K) false)} (h : (read A n (some W)).app σ3 = some σ4)
+    (hs : ∀ k u, σ5.R k u → σ4.R k u) (hc6 : (commit A).app σ5 = some σ6)
+    (R : Inp T K → Partial.ROut T K → Prop) (hR : ∀ k u, R k u → σ6.R k u) {k : Inp T K}
+    {c : Partial.ROut T K} (hc : R k c) (hp : Decides false k c.o) : c.o.dom W :=
+  read_then_commit hWA h hs hc6 hR hc hp
+
+/-- "Once every remaining complete row aborts `W`, for instance after
+`abort(W)`, every remaining complete row aborts `A`.  The spec then entails
+`A`'s abort: `abort(A)` would remove nothing, so it is undefined, and an output
+that every remaining row extends, with `A`'s abort added, is a legal output."
+Stated at any state `τ` with the two properties of `«app:cc-bases/run-states»`
+whose table is contained in the one after `read(A,n,W)`. -/
+theorem «app:cc-bases/cascading-abort» {T K : Type} {A W : T} {n : Nat} (hWA : W ≠ A)
+    {σ3 σ4 τ : State (spec (T := T) (K := K) false)} (h : (read A n (some W)).app σ3 = some σ4)
+    (hτ : ∀ k u, τ.R k u → σ4.R k u) (hg : Good τ)
+    (hW : ∀ k c, τ.R k c → Decides false k c.o → ¬ c.o.dom W) {u : Partial.ROut T K}
+    (hall : ∀ k w, τ.R k w → u ≼ w) :
+    (∀ k c, τ.R k c → Decides false k c.o → c.o.X A) ∧ (abort A).app τ = none ∧
+    (τ.R τ.cur u → τ.R τ.cur (addAbort u A) ∧ Exposable τ (addAbort u A)) :=
+  read_from_abort hWA h hτ hg hW hall
+
 /-- *What a read is a commitment to*, the row argument: "Consider an input in
 which `A` writes `x`.  There, a complete row that satisfies both stamps and
 commits both `A` and `B` places `A` between that version and `B`.  In that row the read must

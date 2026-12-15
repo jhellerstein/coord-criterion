@@ -696,6 +696,9 @@ exists.  Run with `lake env lean scripts/CheckReadme.lean`. -/
 #check @CC.Paper.«app:cc-bases/abort-free-waits-forever»
 #check @CC.Paper.«app:cc-bases/fig-i»
 #check @CC.Paper.«app:cc-bases/stamp-at-ABC»
+#check @CC.Paper.«app:cc-bases/read-from»
+#check @CC.Paper.«app:cc-bases/commit-waits»
+#check @CC.Paper.«app:cc-bases/cascading-abort»
 #check @CC.Paper.«app:cc-bases/mvto-row»
 #check @CC.Paper.«app:cc-bases/read-commits»
 #check @CC.Paper.«app:cc-bases/writer-before-A»

@@ -355,13 +355,28 @@ without aborts, $\mathsf{stamp}(B)$ with $Z=\varnothing$ keeps exactly those
 with $B$ first (Figure~\ref{fig:cc-commitments}(i)).  At the canonical state
 of $\{A,B,C\}$ it is a \commitment, and it is not the canonical \commitment
 $x_o$ of any output.  A read of $x$ by $A$ returns $A$'s own write of $x$ if
-$A$ has written $x$, and otherwise the committed version of $x$ with the
-largest timestamp below $A$'s.  The scheduler applies $\mathsf{read}$ and
-reports the result.  A write of $x$ by $A$ is rejected, and $A$ aborted, if a
+$A$ has written $x$, and otherwise the version of $x$ with the largest
+timestamp below $A$'s among those whose writers have not aborted, whether or
+not they have committed.  The scheduler applies $\mathsf{read}$ and reports
+the result.  A write of $x$ by $A$ is rejected, and $A$ aborted, if a
 transaction stamped after $A$ has already read a version of $x$ stamped before
 $A$.  The scheduler then applies $\mathsf{abort}(A)$ and reports the abort.
-When the commit request of $A$ arrives, the scheduler applies
-$\mathsf{TxCommit}(A)$.
+When the commit request of $A$ arrives, the scheduler waits until the writers
+of all versions that $A$ has read, other than $A$ itself, have committed, and
+then applies $\mathsf{TxCommit}(A)$.  If one of these writers aborts, $A$ is
+aborted too.
+
+\emph{What reading an uncommitted write entails.}  Suppose $A$'s read of $x$
+returned the write of $x$ by a transaction $W\neq A$, and the scheduler has
+applied $\mathsf{read}$.  Every remaining complete row that commits $A$ then
+commits $W$ before $A$, since a committed transaction reads the write of the
+last writer before it in the serial order.  Applying $\mathsf{TxCommit}(A)$
+while $W$ is undecided would therefore also commit $W$, and the scheduler
+waits instead.  Once every remaining complete row aborts $W$, for instance
+after $\mathsf{abort}(W)$, every remaining complete row aborts $A$.  The spec
+then entails $A$'s abort: $\mathsf{abort}(A)$ would remove nothing, so it is
+undefined, and an output that every remaining row \outrel, with $A$'s abort
+added, is a legal output.
 
 \emph{What reporting a read excludes.}  Suppose $B$ is stamped after $A$, and
 $B$'s read of $x$ returned the initial version or the write of $x$ by a
@@ -374,7 +389,9 @@ reports the read and commits $A$ and $B$.  Once $\mathsf{read}$ has been
 applied, no remaining row at such an input commits both, whether it reports
 the read or not.  Reporting the read therefore rules out one possibility: that
 $A$ writes $x$ and both $A$ and $B$ commit.  MVTO reports the read when it
-arrives, whether or not $A$'s write has arrived.
+arrives.  By the read rule, $B$ reads a version stamped before $A$ only if
+$A$'s write of $x$ has not yet arrived, and when it arrives, the write rule
+rejects it.
 
 The condition on the version, that $B$ read a version older than $A$, is
 needed.  Consider an input of three transactions $A$, $W$, $B$, stamped in
