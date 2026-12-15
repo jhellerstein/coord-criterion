@@ -347,8 +347,9 @@ forever.  Whether a deadlock can be resolved thus depends on which of the two
 specs the system implements.
 
 \paragraph{MVTO.}
-We follow Bernstein and Goodman~\cite{bernstein1981concurrency}.  When the
-first operation of a transaction $A$ arrives, $A$ receives a timestamp above
+We follow Bernstein and Goodman~\cite{bernstein1983multiversion} and
+Bernstein, Hadzilacos, and
+Goodman~\cite[Section~5.3]{bernstein1987concurrency}.  When the first operation of a transaction $A$ arrives, $A$ receives a timestamp above
 all issued ones, and the scheduler applies $\mathsf{stamp}(A)$, with $Z$ the
 transactions stamped before $A$, in a \commitment event.  On complete rows
 without aborts, $\mathsf{stamp}(B)$ with $Z=\varnothing$ keeps exactly those
@@ -361,9 +362,9 @@ not they have committed.  The scheduler applies $\mathsf{read}$ and reports
 the result.  A write of $x$ by $A$ is rejected, and $A$ aborted, if a
 transaction stamped after $A$ has already read a version of $x$ stamped before
 $A$.  The scheduler then applies $\mathsf{abort}(A)$ and reports the abort.
-When the commit request of $A$ arrives, the scheduler waits until the writers
-of all versions that $A$ has read, other than $A$ itself, have committed, and
-then applies $\mathsf{TxCommit}(A)$.  If one of these writers aborts, $A$ is
+When the commit request of $A$ arrives, the scheduler waits, for
+recoverability, until the writers of all versions that $A$ has read, other
+than $A$ itself, have committed, and then applies $\mathsf{TxCommit}(A)$.  If one of these writers aborts, $A$ is
 aborted too.
 
 \emph{What reading an uncommitted write entails.}  Suppose $A$'s read of $x$
